@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bridge.sol has only release (68) and releaseWETH (51) as exits, both gated by signedByOwner (76) with no other owner withdraw, pause or timed path; cited lines and amounts match."
   claims: "1e1a86f2dbb1f9a880946d59fed030650f58a5726e851aef222bce52850a08ce"
+- who: "siriusthemaster:reader-5585, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,600,000; release/releaseWETH require ECDSA signature from owner() itself with no separate signer role, no upgrade, and no owner sweep, closing the one-time-signer route."
+  claims: "edc0362300a775c3e5d9e9f68d37938ce5d07c86c2bc9368081724bc6669fa2e"
 related: []
 ---
 

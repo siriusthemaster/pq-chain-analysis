@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem requires the stored TSS key's ECDSA signature, then pays or mints after the delay; not halted; no proxy or upgrade"
   claims: "29685b1a08215c6bbfe5a5943b6c45ad8a2f4b357ff68789984924c02b152037"
+- who: "siriusthemaster:reader-5585, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,600,000; redeem pays/mints on ECDSA tss key, setTss requires old+new ECDSA signatures, emergency() only clears admin/tss and halts without moving funds, no upgrade."
+  claims: "ebb83b19eb3e96d4c545dcfb98b58b3e0a9c4e41b4f3e61b0a1538b08f964c63"
 related: []
 ---
 

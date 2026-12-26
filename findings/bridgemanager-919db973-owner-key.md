@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "01a7dcd6666b3b1bdadd642c25b5662f9454eb444948de78526eee93a5242f44"
+- who: "siriusthemaster:reader-5585, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,600,000; pullFromBridge requires ECDSA signature from owner() itself (3 NFTs held), transferCollectionOwnership does not move held NFTs, and no upgrade exists."
+  claims: "99dce9081d8f15249b96c677903c4a35f53c65f6a943b8e446542dea70479efd"
 related: []
 ---
 

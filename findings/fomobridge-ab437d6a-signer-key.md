@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "8a78b9697f489a2dabc7d0ce304d23b91bcbcd19118b1b60182b480c7f21dbfa"
+- who: "siriusthemaster:reader-5585, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,600,000; withdraw requires SignerRole ECDSA signature, SignerRole has addSigner and self-only renounceSigner (no removeSigner), withdrawETH moves only ETH, no upgrade."
+  claims: "230d04b406e83c3d102010c39dfd047b5d91bc98da8e454a661a798b436e916d"
 related: []
 ---
 

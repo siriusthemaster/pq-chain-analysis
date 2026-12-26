@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkValidatorSignatures recovers over two thirds of power with ecrecover; finalizers pay after 60 s; no owner or upgrade"
   claims: "6019a6f620e067980520ff9fb203771d4dffe1004b5b10cffed7102e15f511b9"
+- who: "siriusthemaster:reader-5585, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,600,000; withdrawals, validator rotation, and finalizer addition all require >2/3 ECDSA validator signatures with 60s dispute period, no owner, and no upgrade."
+  claims: "d84adf0080c3ee0be069923476cd2c11af95b7e41ca6e560b1836afca7a64519"
 related: []
 ---
 
