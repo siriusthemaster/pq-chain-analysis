@@ -58,7 +58,7 @@ checks:
   says: "it holds 110 USDC"
   for:
   - what
-  - evidence-1
+  - evidence-3
   - whose
 - id: c4
   call: "0x1a44076050125825900e736c501f859c50fe728c"
@@ -93,7 +93,7 @@ checks:
   says: "the shares redeem against 1,763,251 USDC of assets"
   for:
   - what
-  - evidence-1
+  - evidence-3
   - notes
 - id: r2
   call: "0x741bd193b6b40f8703d2e116fd1965421f290f58"
@@ -103,6 +103,7 @@ checks:
   for:
   - what
   - notes
+  - evidence-3
 - id: r3
   source: "0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e"
   file: "src/EvaVault.sol"
@@ -112,6 +113,7 @@ checks:
   for:
   - what
   - notes
+  - evidence-1
 - id: r4
   source: "0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e"
   file: "src/EvaVault.sol"
@@ -143,12 +145,30 @@ checks:
 - id: claim
   source: "0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e"
   file: "src/EvaVault.sol"
-  line: 220
-  has: "function claimRequest(uint256 _requestId) external nonReentrant {"
-  says: "anyone may claim a request once its batch settled, without the operator"
+  line: 310
+  has: "if (request.expiry == 0) revert Errors.RequestNotQueued();"
+  says: "a request nobody has queued cannot be claimed"
   for:
   - what
-  - justification
+  - evidence-1
+  - notes
+- id: claim-cash
+  source: "0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e"
+  file: "src/EvaVault.sol"
+  line: 325
+  has: "if (underlying.balanceOf(address(this)) < requestAmount) revert Errors.InsufficientBalance();"
+  says: "a claim pays in full from money the vault has back, or not at all"
+  for:
+  - what
+  - notes
+- id: market-free
+  call: "0xc9499006a149c553d18171747ed19aa7c6dd19e2"
+  fn: "borrowableAssets()(uint256)"
+  is: 1676663992101
+  says: "the market has 1,676,664 USDC it neither lent out nor reserved"
+  for:
+  - what
+  - evidence-3
   - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
@@ -168,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Holds at block 26,588,000. Same implementation as the sibling card: _credit mints shares, totalSupply() returns virtualShares (EvaVault.sol 95-96) while the mint leaves them alone, so previewRedeem (ERC4626Upgradeable.sol 188-189) prices forged shares at assets over virtual shares, and _requestRedeem burns them and deducts both the shares and the payout, leaving the shortfall with the remaining holders; the virtual totals do not cap them. The operator is not needed: requestRedeem is permissionless (180) and claimRequest (220) pays without a role; queueRequestsBatch (352, onlyAuthorized) only draws the market's liquidity. 1,763,251 USDC sits in Wildcat market 0xc9499006 and the pathway from eid 30416 needs 2 required DVNs with delegate 0xc672cb22 able to change them, so MEDIUM."
   claims: "452dd6939db0ddcfa6a194b754e784edc0a188194a9501e8786baa295925b947"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _credit mints shares on LayerZero delivery (EvaOFTUpgradeable.sol:52), ULN needs only DVN ECDSA attestations, redemption priced and claim-gated as stated; the other card is a different address."
+  claims: "9df91a6f9c0a9067db41d4731cc621ac57fe6005a3a342a3357b5c2f31debce7"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
@@ -175,12 +201,13 @@ related:
 
 ## What happens
 
-This Eva vault mints shares when LayerZero delivers a transfer from another chain. Holders request redemption; the operator queues requests against the Wildcat market holding the vault's 1,763,251 USDC, and holders then claim. Shares a forged delivery mints would take that USDC.
+This Eva vault mints shares when LayerZero delivers a transfer from another chain. A forged delivery mints shares that redeem for its 1,763,251 USDC. The operator must queue each redemption, and the Wildcat market holding the money pays only what it has not lent out.
 
 ## Evidence
 
-- [_credit](https://etherscan.io/address/0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e#code) mints shares; requestRedeem and claimRequest pay holders from the 1,763,251 USDC the vault holds in its Wildcat market.
+- [_credit](https://etherscan.io/address/0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e#code) mints shares; [claimRequest](https://etherscan.io/address/0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e#code) pays their holder, but only after the vault's operator has queued the request.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 2 required DVNs for messages from eid 30416.
+- The vault holds 110 USDC itself; the rest of its 1,763,251 is in a [Wildcat market](https://etherscan.io/address/0xc9499006a149c553d18171747ed19aa7c6dd19e2) with 1,676,664 USDC not lent out.
 
 ## Reviewer notes
 
@@ -196,7 +223,8 @@ EvaVault (implementation 0xdc9f47c2, shared by 0x741bd193 and 0x501ebf66) is an 
 - Sourcify/Blockscout for 0x741bd193b6b40f8703d2e116fd1965421f290f58: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0xdc9f47c2cc5647be812f9ba3e2fc94ae16582e2e: verified, name EvaVault
 - value at block 26,588,000: 0.00 ETH + 1 priced token = $110
-- The virtual totals do not bound a forged mint: totalSupply() returns virtualShares (EvaVault.sol 95-96), previewRedeem prices a redemption at assets times shares over it (ERC4626Upgradeable.sol 188-189) and _requestRedeem subtracts the payout from virtualAssets, so forged shares redeem at the same price and the shortfall stays with the remaining holders. No operator is needed: requestRedeem is permissionless (line 180) and claimRequest (line 220) pays after the batch without a role; queueRequestsBatch (line 352, onlyAuthorized) only decides when the market's liquidity is drawn.
+- The virtual totals do not bound a forged mint: totalSupply() returns virtualShares (EvaVault.sol 95-96), previewRedeem prices a redemption at assets times shares over it (ERC4626Upgradeable.sol 188-189) and _requestRedeem subtracts the payout from virtualAssets, so forged shares redeem at the same price and the shortfall stays with the remaining holders.
+- Run on a fork at block 26,700,000 with test keys for the 2 DVNs: the forged delivery minted shares for everything, and with one DVN's key missing it was refused. The forger cannot queue its own request; once the operator queued it, it paid only free money. At block 26,700,000 the market had 25,202 USDC free, and a queued request for 26,000 was paid while one for the full amount could not be claimed for 40 days.
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
 - Value basis escrow: totalAssets() is 1,763,251 USDC, held in the Wildcat market 0xc9499006; the vault's own idle balance is part of it.
 
@@ -206,3 +234,4 @@ EvaVault (implementation 0xdc9f47c2, shared by 0x741bd193 and 0x501ebf66) is an 
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
 - 2026-12-09: the virtual totals shown not to cap a forged mint and claimRequest shown permissionless; confirmed.
 - 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
+- 2026-12-26: run end to end for #5330: the operator's part and the money not lent out added, and the note that no operator is needed removed. MEDIUM kept.

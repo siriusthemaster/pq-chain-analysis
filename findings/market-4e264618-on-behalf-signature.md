@@ -446,8 +446,37 @@ checks:
   says: nor an upgrade-and-call function
   for:
   - justification
+- id: reach
+  call: '0x0000000000000000000000000000000000005e55'
+  data: '0x8406d1710000000000000000000000004e264618dc015219cd83dbc53b31251d73c2db1a0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002300000000000000000000000080c67fe70d7d6cc488782439fad381d8646640c40000000000000000000000008061199a31983a077e691c08b2263a4cf5c24093000000000000000000000000009295caab4611da42760d69db981b7ff0ef5f05000000000000000000000000dd84ce1adcb3a4908db61a1dfa3353c3974c5a2b000000000000000000000000a53a13a80d72a855481de5211e7654fabdfe352600000000000000000000000057f845829140d9d9d8e357fa0d9f943483a12fc500000000000000000000000034a7a276ed77c6fe866c75bbc8d79127c4e14a090000000000000000000000001e0cabef79e70ddaca8859e9a33b306de1a368f9000000000000000000000000372c50019fb522a96b24437dc8d981613c5e15ea000000000000000000000000f45b6f0d9858403df012c4113c033da107c1b498000000000000000000000000e32a8cf93af8661ec4708ef627b255801184ad2f0000000000000000000000001e121993b4a8bc79d18a4c409db84c100fff25f50000000000000000000000001597e4b7cf6d2877a1d690b6088668afdb045763000000000000000000000000d2bc4e7ecfa4ec39069623854cd114dcd8771b840000000000000000000000005559adec841d20f21b698996115df83b7640043c0000000000000000000000008a148e46a295d9e92f0752718d56c1ddfde915e30000000000000000000000008db98764ada29b55a23f7a8cb07be6f74f0d0e750000000000000000000000003be3a8613dc18554a73773a5bfb8e9819d360dc0000000000000000000000000e170ed9d77792397271d564c7161351d69fe9300000000000000000000000000a05e21550eb86462388783047da318d2de20bbda00000000000000000000000095719729e13b093f546544b1e7028639829ef3570000000000000000000000008467241838bc761d9ef4f8ae6790ede292fba2f90000000000000000000000009c0d1f4a029c46265831d120dee9cdc72f0ab3c3000000000000000000000000295ee882fee40aaeb8c243c9bc173761cf1508d70000000000000000000000003f0ab812d09b0d38eaee9cb7e3e66d93ed0848800000000000000000000000009d269caf80970c7e854c99db8b0c20868825546b000000000000000000000000b4fb31e7b1471a8e52dd1e962a281a732ead59c1000000000000000000000000f991acd672d5b344afcb29931af6401ed32e2691000000000000000000000000ca1c5c696f27888e1d496466ad99df6e589fd6340000000000000000000000003dc38866539b150e4ac7984cca42041e626243e0000000000000000000000000ed9376094ce37635827e0cfddc23bfbb6d7884690000000000000000000000006535020cceb810bdb3f3ca5e93de2460ff7989bb0000000000000000000000003cdfd2e8bc356054646cb2c91046c98be1a8ed61000000000000000000000000e51d05913b0951cf8b48596274bd086efdcc3ed90000000000000000000000002a691723fa94b2e38c1cda37dc64c7298f73378d'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  override:
+    '0x0000000000000000000000000000000000005e55':
+      code: '0x608060405234801561000f575f80fd5b5060043610610029575f3560e01c80638406d1711461002d575b5f80fd5b61004061003b3660046101ad565b610059565b6040805192835260208301919091520160405180910390f35b5f805f5b83811015610189575f80876001600160a01b031663c74e6d808888868181106100885761008861022c565b905060200201602081019061009d9190610240565b6040516001600160a01b0390911660248201526044016040516020818303038152906040529060e01b6020820180516001600160e01b0383818316178352505050506040516100ec9190610260565b5f60405180830381855afa9150503d805f8114610124576040519150601f19603f3d011682016040523d82523d5f602084013e610129565b606091505b509150915081801561013c575080516020145b156101665780806020019051810190610155919061028c565b61015f90866102b7565b9450610174565b83610170816102d0565b9450505b50508080610181906102d0565b91505061005d565b50935093915050565b80356001600160a01b03811681146101a8575f80fd5b919050565b5f805f604084860312156101bf575f80fd5b6101c884610192565b9250602084013567ffffffffffffffff808211156101e4575f80fd5b818601915086601f8301126101f7575f80fd5b813581811115610205575f80fd5b8760208260051b8501011115610219575f80fd5b6020830194508093505050509250925092565b634e487b7160e01b5f52603260045260245ffd5b5f60208284031215610250575f80fd5b61025982610192565b9392505050565b5f82515f5b8181101561027f5760208186018101518583015201610265565b505f920191825250919050565b5f6020828403121561029c575f80fd5b5051919050565b634e487b7160e01b5f52601160045260245ffd5b808201808211156102ca576102ca6102a3565b92915050565b5f600182016102e1576102e16102a3565b506001019056fea2646970667358221220b57257cfb500123b5debad7a94785f8580a86a33b6b39df22057f96c4bbf0bc364736f6c63430008140033'
+  says: an override view contract sums getWithdrawalLimit over the 35 listed borrowers without real code
+  for:
+  - what
+  - notes
+- id: reach-price
+  call: '0xabe146cf570fd27ddd985895ce9b138a7110cce8'
+  fn: viewPrice(address,uint256)(uint256)
+  args:
+  - '0x1fc80cfcf5b345b904a0fb36d4222196ed9eb8a5'
+  - 9200
+  is: 1304033559317242276
+  says: the oracle's price for the collateral at the block
+  for:
+  - what
+  - notes
+- id: code-0591926d
+  code: '0x0591926d5d3b9cc48ae6efb8db68025ddc3adfa5'
+  is: contract
+  says: a borrower with collateral here has real code
+  for:
+  - what
+  - notes
 sources:
-- who: parithosh:01a25a43-beea
+- who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-17
   by: ai-assisted
   verdict: reported
@@ -464,12 +493,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawOnBehalf/borrowOnBehalf check ecrecover == from only (no ERC-1271, no code check); market and escrow implementation not upgradeable; borrowing open; escrow value $7,055,371 over the listed borrowers, whose users."
   claims: "fac415b768e3b6f9f5eec7a3b52958fa693ede321827f0ab3ff3054a358e47c4"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawOnBehalf accepts ecrecover==user (Market.sol:530), no 1271; test-key withdrawal passes; the one collateral holder has Safe-proxy code (masterCopy), so no key reaches it: reach 0 is right."
+  claims: "64449e92ce5ec95a38fa234511c615de2c2dfeaece6b25d7fc808c206a533ae0"
 related: []
 ---
 
 ## What happens
 
-This market keeps each borrower's collateral in its own escrow. withdrawOnBehalf and borrowOnBehalf act for the named user when ecrecover returns that user, with no code check, so whoever computes a borrower's key takes the collateral, even after migration.
+This market keeps each borrower's collateral in its own escrow. Whoever has a borrower's key can withdraw it by signature, even after the account migrates. At the block one Safe holds all of it. No key can sign as that Safe, so a forger reaches nothing until an ordinary account deposits.
 
 ## Evidence
 
@@ -481,18 +516,17 @@ This market keeps each borrower's collateral in its own escrow. withdrawOnBehalf
 
 ### Mechanism
 
-withdrawOnBehalf (src/Market.sol, line 504) hashes an EIP-712 message over the caller, the user, the amount, the user's nonce and a deadline, recovers its signer with ecrecover (line 507) and requires it to be the user named in the call (line 530). withdrawInternal then checks the user's withdrawal limit (line 470) and that the user has no DBR deficit (line 471), and pays the amount from the user's escrow to the caller (line 473). borrowOnBehalf (line 430) runs the same check (line 456) and calls borrowInternal, which checks borrowPaused (line 398), the borrow controller and the user's credit limit, books the debt to the user and sends the market's DOLA to the caller (line 407). withdrawMaxOnBehalf (line 546) runs the same check and withdraws the user's whole withdrawal limit to the caller. No ERC-1271 path exists. A holder of a borrower's key withdraws the collateral the debt does not need, or borrows up to the credit limit and keeps the DOLA while the borrower keeps the debt.
+withdrawOnBehalf (src/Market.sol, line 504) hashes an EIP-712 message over the caller, the user, the amount, the user's nonce and a deadline, recovers its signer with ecrecover (line 507) and requires it to be the user named in the call (line 530). withdrawInternal then checks the user's withdrawal limit (line 470) and that the user has no DBR deficit (line 471), and pays the amount from the user's escrow to the caller (line 473). borrowOnBehalf (line 430) runs the same check (line 456) and calls borrowInternal, which checks borrowPaused (line 398), the borrow controller and the user's credit limit, books the debt to the user and sends the market's DOLA to the caller (line 407). withdrawMaxOnBehalf (line 546) runs the same check and withdraws the user's whole withdrawal limit to the caller. A holder of a borrower's key withdraws the collateral the debt does not need, or borrows up to the credit limit and keeps the DOLA while the borrower keeps the debt.
 
 ### Checks
 
-- eth_getCode at block 26,640,000: 15,387 bytes
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- Signed calls at the block: a withdrawal signed by a fresh test key for its own address goes through when that address's predicted escrow is given stub code; the same signature for another user reverts with INVALID_SIGNER; a signed borrow passes the signature and reverts with "Exceeded credit limit".
 - Live: signed withdrawals and signed borrows are both open at the block; the controller allows 5,000,000 DOLA more today with a minimum debt of 5,000 DOLA.
 - Governance is the timelock 0x926df14a23be491164dcf93f4c468a50ef659d5b with a delay of 172,800 seconds; the pause guardian 0xe3ed95e130ad9e15643f5a5f232a3dae980784cd can pause borrowing, governance alone unpauses. The market has no upgrade function.
 - Holdings at the block: the market holds about 6,887,561 DOLA to lend and books about 6,362,439 DOLA of debt; borrowers' yvCurve-DOLA-sUSDe-f collateral (0x1fc80cfcf5b345b904a0fb36d4222196ed9eb8a5) sits in their escrows, not at this address.
 
-- Escrows: the 37 borrowers of this market's CreateEscrow events in an explorer's log index (a lead) hold at least $7,055,371 of their own collateral at the oracle's price (escrow-value); a borrower the list misses is not counted.
+- Escrows: the 37 borrowers of this market's CreateEscrow events hold at least $7,055,371 of their own collateral at the oracle's price (escrow-value).
+- Within reach at the block: nothing. No borrower whose own key can sign has collateral here. One borrower with real code holds $7,055,372; ecrecover can't return such an address.
 - The escrow implementation 0xc060…010f is immutable here and has no upgrade function, so nobody can change the check or move existing escrows.
 
 ### History
@@ -500,3 +534,4 @@ withdrawOnBehalf (src/Market.sol, line 504) hashes an EIP-712 message over the c
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
 - 2026-12-17: judgment written for #3208.
 - 2026-12-17: re-rated MEDIUM to HIGH for #3240 (step 2): nobody can change the verification or route existing escrows, and borrowers' own collateral stays forgeable after they migrate. value.basis set to escrow.
+- 2026-12-26: #5330: the harm run for each borrower; the card now gives what a forger reaches at once. HIGH stands. value.usd stays what the escrows hold (the lead, #209, 2026-12-26).
