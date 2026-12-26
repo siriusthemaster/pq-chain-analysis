@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (Bridge.sol:615-625) pays only on ecrecover == verifyAddress (652); transferAnyERC20Token is commented out (637), so no owner exit; path live, 506,362 DYP held, no pause"
   claims: "b7172e8bfb6a67651a4cfb17289bc6ed66ca717678f30d7bd8a6d3e9492f0aaf"
+- who: "siriusthemaster:reader-5569, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran at block 26,600,000; full Bridge.sol audit confirms transferAnyERC20Token is commented out, setDailyLimit(0) only freezes, and noContractsAllowed blocks contract/7702 owners."
+  claims: "112f0e09234658d67f4f654f44e4b839ad3af2a86c9f284537316fcd5cf680f6"
 related: []
 ---
 
