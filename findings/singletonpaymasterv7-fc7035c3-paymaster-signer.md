@@ -23,9 +23,9 @@ contract:
   upgradeable: "no"
   admin:
 value:
-  usd: 0
+  usd: 115
   whose: operator
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -100,6 +100,13 @@ checks:
   - what
   - justification
   - evidence-3
+- id: "ep-deposit"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xfc7035c3013c1759ed0faeacc1bb6f094b2fc23d"]
+  is: 80706247111989070
+  says: "the operator's deposit for this paymaster at EntryPoint v0.7 is 0.0807 ETH"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -112,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ECDSA recovery and signer membership authorize sponsorship; pinned reads confirm an exposed enabled signer and 0.0807 ETH in the EntryPoint deposit, with no duplicate listed."
   claims: "38cc6efd81da28196177bce0c217f50777e78da3ff20ebba6de66d2ecd9bea5f"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SingletonPaymasterV7.sol:170-172 recovers ECDSA and sponsors if the signer is enabled; signer 0x1e2dd8cd is enabled and exposed (964 txs); the EntryPoint deposit is 0.0807 ETH."
+  claims: "33490bf66df36645d8aaf3d9ecf278b30d67636d7c79f524e6a8643c478524d7"
 related: []
 ---
 
@@ -141,7 +154,9 @@ SingletonPaymasterV7, Pimlico's code (line 20), deployed again at this address; 
 - owner() and admin() at block 26,588,900: no answer
 - Sourcify/Blockscout for 0xfc7035c3013c1759ed0faeacc1bb6f094b2fc23d: verified, name SingletonPaymasterV7
 - value at block 26,588,900: 0.00 ETH + 0 priced tokens = $0
+- Value: the 0.0807 ETH deposit at EntryPoint v0.7, counted as escrow: it sits in the EntryPoint, and forged sponsorships spend it as gas.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588900.
+- 2026-12-25: value 0 (held) to 115 (escrow): the EntryPoint deposit counted, for #5321. MEDIUM kept.

@@ -23,9 +23,9 @@ contract:
   upgradeable: "no"
   admin:
 value:
-  usd: 0
+  usd: 45593
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -190,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle it: verifyProof via the immutable SP1 gateway (line 179), BN254 Groth16 route at 0x4388a21c unfrozen, rollup enables the verifier, the bridge pays on preconfirmed batches, and LOW fits (attester EOA, 4-of-N admin multisig)."
   claims: "e51c6c56a7b2d5108b6212c62d3cb1f9ed5db1b6d341ca5419441fe1a12c164b"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: NitroVerifier.sol:179-181 marks a key verified on an SP1 proof via the immutable gateway whose v6.1.0 route is BN254 Groth16; rollup accepts the key and bridge pays preconfirmed batches."
+  claims: "c8c140d8be1ab3de2ef489cc1130531226d5be97159215cd0bd201ef64ad8f49"
 related:
 - nitroverifier-fdb04b67-rotate-signer-before-migrating
 ---
@@ -208,16 +214,14 @@ NitroVerifier registers Nitro enclave signing keys for Fluent's rollup once an a
 
 ### Mechanism
 
-verifyAttestation (NitroVerifier.sol 160-181) is open only to the attester role: it checks an SP1 proof through the immutable gateway (179, 53) and marks the key verified (181). The role is held by 0xef9Dc1F8, an account with no code that submitted the contract's 12 attestations (Blockscout's transaction list; the role itself is read on the node). The admin role is a multisig with threshold 4 and can revoke a key (131). The rollup behind it, a proxy of Rollup at 0x1cf53fd9, has this verifier enabled; its preconfirmBatch (Rollup.sol 346-366) is open only to the preconfirmation role and accepts a batch signed by an attested key (363). The bridge pays withdrawals against a preconfirmed batch as well as a finalized one (L1FluentBridge.sol 238); the native gateway's limits apply only until the batch finalizes (NativeGateway.sol 72-74), and finalization waits the finalization delay, 14,400 blocks (Rollup.sol 735). The bridge holds 31.7 ETH at this block (bridge-eth). So a forged proof lets only the attester register a key, and that key helps only the trusted roles that commit and preconfirm batches. How strict the gateway limits are, and who holds the sequencer and preconfirmation roles, were not read. Succinct's gateway owner can freeze the v6.1.0 route (gateway line 54), after which no new attestation passes, and the admin can revoke keys: one known operator, LOW. The verifier itself holds nothing, so usd stays 0.
+verifyAttestation (NitroVerifier.sol 160-181) is open only to the attester role: it checks an SP1 proof through the immutable gateway (179, 53) and marks the key verified (181). The role is held by 0xef9Dc1F8, an account with no code that submitted the contract's 12 attestations (Blockscout's transaction list; the role itself is read on the node). The admin role is a multisig with threshold 4 and can revoke a key (131). The rollup behind it, a proxy of Rollup at 0x1cf53fd9, has this verifier enabled; its preconfirmBatch (Rollup.sol 346-366) is open only to the preconfirmation role and accepts a batch signed by an attested key (363). The bridge pays withdrawals against a preconfirmed batch as well as a finalized one (L1FluentBridge.sol 238); the native gateway's limits apply only until the batch finalizes (NativeGateway.sol 72-74), and finalization waits the finalization delay, 14,400 blocks (Rollup.sol 735). The bridge holds 31.7 ETH at this block (bridge-eth). So a forged proof lets only the attester register a key, and that key helps only the trusted roles that commit and preconfirm batches. How strict the gateway limits are, and who holds the sequencer and preconfirmation roles, were not read. Succinct's gateway owner can freeze the v6.1.0 route (gateway line 54), after which no new attestation passes, and the admin can revoke keys: one known operator, LOW. The verifier itself holds nothing; the value is the bridge's ETH ($45,593), as escrow.
 
 ### Checks
 
 - eth_getCode at block 26,588,000: 3,034 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,588,000: no answer; the contract uses AccessControl, so the admin role holder is read with hasRole (admin-role)
 - Sourcify/Blockscout for 0xfdb04b67ecd8352ba3885f66fffddf1f5f25292f: verified, name NitroVerifier
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - The rollup, bridge and native gateway are ERC-1967 proxies; their source checks read the implementations (0xf6ad498c, 0xf67255be, 0x025f11fe).
 - The role history (the deployer granted the attester role, then the admin role to the multisig, and renounced its own) is from Blockscout's transaction list, not the node. The ECDSA side is the card nitroverifier-fdb04b67-rotate-signer-before-migrating.
 
@@ -226,3 +230,4 @@ verifyAttestation (NitroVerifier.sol 160-181) is open only to the attester role:
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: read in full by CPerezz:01a1f881 for #668: the verifier from verified source, its roles and the rollup's enablement from the node, and the rollup, bridge and native gateway from verified source. Rated LOW (step 2): only the attester submits proofs, the roles that use an attested key are trusted, the admin multisig can revoke keys and the gateway's owner can freeze the route.
+- 2026-12-25: value 0 (held) to 45,593 (escrow): what a forgery releases elsewhere, for #5321. LOW kept.

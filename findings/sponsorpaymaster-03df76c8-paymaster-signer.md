@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin: "0x199fc47fbcfd85d05b409d2333363b96beeeb0cf"
 value:
-  usd: 0
+  usd: 5197
   whose: operator
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -139,6 +139,13 @@ checks:
   - what
   - justification
   - evidence-3
+- id: "ep-deposit"
+  call: "0x0000000071727de22e5e9d8baf0edac6f37da032"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x03df76c8c30a88f424cf3cbbc36a1ca02763103b"]
+  is: 3645083281893720954
+  says: "the operator's deposit for this paymaster at EntryPoint v0.7 is 3.6451 ETH"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -151,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SponsorPaymaster accepts an exposed ECDSA sponsor; pinned checks establish an exposed allowed bundler, live sponsorship and a funded deposit, with owner-authorized upgrades available."
   claims: "8471106f74cfbebb4373ec74ed12154be162b7ec95777ca988ec2e497c0412bb"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SponsorPaymaster.sol:239,258-259: allowed bundler tx.origin plus ECDSA-recovered verifying signer; both keys exposed EOAs, unpaused, deposit 3.6451 ETH; owner UUPS fix path."
+  claims: "d3cc42fab5a3121c27660a792e3f0a0f040b36cd0671c8ab8f41f3488362331c"
 related: []
 ---
 
@@ -181,7 +194,9 @@ The address is an ERC-1967 proxy to SponsorPaymaster 0xb717f3b4c4d3aa40da1ee9c92
 - Sourcify/Blockscout for 0x03df76c8c30a88f424cf3cbbc36a1ca02763103b: verified, name ERC1967Proxy
 - Sourcify/Blockscout for 0xb717f3b4c4d3aa40da1ee9c92f3d5e291bfd8d05: verified, name SponsorPaymaster
 - value at block 26,588,900: 0.00 ETH + 0 priced tokens = $0
+- Value: the 3.6451 ETH deposit at EntryPoint v0.7, counted as escrow: it sits in the EntryPoint, and forged sponsorships spend it as gas.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588900.
+- 2026-12-25: value 0 (held) to 5,197 (escrow): the EntryPoint deposit counted, for #5321. MEDIUM kept.

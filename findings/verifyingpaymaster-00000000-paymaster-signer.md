@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin: "0xddf32240b4ca3184de7ec8f0d5aba27dec8b7a5c"
 value:
-  usd: 0
+  usd: 75
   whose: operator
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -120,6 +120,13 @@ checks:
   - what
   - justification
   - evidence-3
+- id: "ep-deposit"
+  call: "0x4337084d9e255ff0702461cf8895ce9e3b5ff108"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x000000000804ff442be7d200445362c46a008add"]
+  is: 52607007645232060
+  says: "the operator's deposit for this paymaster at EntryPoint v0.8 is 0.0526 ETH"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -132,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source confirms ECDSA-only sponsorship and owner-authorized upgrades; pinned reads and the successful trace establish exposed sponsor and allowed bundler keys and a funded, live EntryPoint path."
   claims: "42e4ece4ff879e571cb0a651f782dc1099f2eed4f2e90fe90b60b04636669d69"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: VerifyingPaymaster.sol:221 requires ECDSA recovery equal verifyingSigner (exposed EOA), allowed bundler exposed, EntryPoint deposit 0.0526 ETH; sibling card is another address."
+  claims: "f7d340ded4b1559a259e1a54ae201b32144cc243701bcd3afb0ddff7569b0001"
 related: []
 ---
 
@@ -162,7 +175,9 @@ The address is an ERC-1967 proxy to VerifyingPaymaster 0x084d630715520df7be84ed7
 - Sourcify/Blockscout for 0x000000000804ff442be7d200445362c46a008add: verified, name ERC1967Proxy
 - Sourcify/Blockscout for 0x084d630715520df7be84ed75cf7b5b4744669868: verified, name VerifyingPaymaster
 - value at block 26,588,900: 0.00 ETH + 0 priced tokens = $0
+- Value: the 0.0526 ETH deposit at EntryPoint v0.8, counted as escrow: it sits in the EntryPoint, and forged sponsorships spend it as gas.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588900.
+- 2026-12-25: value 0 (held) to 75 (escrow): the EntryPoint deposit counted, for #5321. MEDIUM kept.
