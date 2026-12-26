@@ -331,6 +331,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3 of 4 immutable validators seal headers by ecrecover (BridgeProofVerifier.sol 210-236); claims pay any proven deposit; conflictUntil 0 and SNPAD held: live"
   claims: "2c7f2db2d50ab6dd99c975892d511f07b13bbcbac6239ba34c9afc6acd638188"
+- who: "siriusthemaster:reader-5478, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 30 checks re-ran ok at block 26600000: 3-of-4 immutable ECDSA validators (V0-V3) via ecrecover, no upgrade/rotation/SNPAD rescue, 35,650 SNPAD live vault."
+  claims: "7e3c61376ac96f3395dad3a7266cebfab4fedd283486951db5390a6d564d0f78"
 related: []
 ---
 
