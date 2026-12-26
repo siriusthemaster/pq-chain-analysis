@@ -3,8 +3,8 @@ id: commitstore-700b6adc-ocr-don-ecdsa-signers
 format: 2
 title: "CCIP commit store accepts roots signed by 6 forgeable keys"
 status: confirmed
-severity: MEDIUM
-justification: "Six forged signer keys and one transmitter key release pooled tokens; the fix is new verification code from Chainlink."
+severity: LOW
+justification: "Six forged signer keys release pooled tokens; one router setting closes this old lane, and a newer one serves the chain."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,14 +23,14 @@ contract:
   upgradeable: "no"
   admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
 value:
-  usd: 151583112
+  usd: 695311578
   whose: users
   basis: escrow
 activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Move commit verification to a post-quantum scheme, or lower the inbound limits of the pools this lane releases from."
+action: "Take this off-ramp off the CCIP Router: the newer lane already serves this chain."
 evidence_level: executed
 checks:
 - id: ecrecover
@@ -332,6 +332,138 @@ checks:
   is: "0x000000000000000000000000000000000000000000000ba58e545582d4800000"
   says: "on the off-ramp's word the pool pays 55,000 LINK to an account it names"
   for: [notes]
+- id: "box-94ba"
+  call: "0x8384b14aef34bd0a9925354765afd1f12e057a6d"
+  fn: "getLockBox()(address)"
+  is: "0x94ba4a8dfd54d9ae5d2399a5a848b0cade6b581d"
+  says: "the syrupUSDG pool keeps its tokens in the lock box 0x94ba4a8d"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "held-94ba"
+  call: "0x87b65c4aaffa76881f9e96f3e7ed945ddfc3cd7a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x94ba4a8dfd54d9ae5d2399a5a848b0cade6b581d"]
+  is: 260832953468745
+  says: "that box holds 260,832,953 syrupUSDG"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "limit-94ba"
+  call: "0x8384b14aef34bd0a9925354765afd1f12e057a6d"
+  data: "0x2422ac450000000000000000000000000000000000000000000000003008ab337d2998200000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000009184e72a000000000000000000000000000000000000000000000000000000000006b2d04d70000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000009184e72a00000000000000000000000000000000000000000000000000000000000a585a84000000000000000000000000000000000000000000000000000000a012317b000000000000000000000000000000000000000000000000000000000006b2d04d7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000a012317b00000000000000000000000000000000000000000000000000000000000b61305e0"
+  says: "its limit for that chain lets out 11,000,000 syrupUSDG now and refills 263,926,080 a day"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "release-94ba"
+  call: "0x8384b14aef34bd0a9925354765afd1f12e057a6d"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000003008ab337d299820000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000a012317b00000000000000000000000000087b65c4aaffa76881f9e96f3e7ed945ddfc3cd7a0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000376d6f0e7718b6f5642d92f13ca516c8b4f5a91f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0f1b1a46adeadf3c0d583ac86f40bc9e0b2e4ba2"
+  is: "0x00000000000000000000000000000000000000000000000000000a012317b000"
+  says: "on the off-ramp's word the pool pays 11,000,000 syrupUSDG from the box to an account it names"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "box-8037"
+  call: "0x50c57d3ecb41f5d917b5a6b4fcb86122d9dc6c3e"
+  fn: "getLockBox()(address)"
+  is: "0x80376edaad8f6a836973c5938273048c17c68767"
+  says: "the syrupUSDC pool keeps its tokens in the lock box 0x80376eda"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "held-8037"
+  call: "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x80376edaad8f6a836973c5938273048c17c68767"]
+  is: 179862342935744
+  says: "that box holds 179,862,343 syrupUSDC"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "limit-8037"
+  call: "0x50c57d3ecb41f5d917b5a6b4fcb86122d9dc6c3e"
+  data: "0x2422ac450000000000000000000000000000000000000000000000003008ab337d2998200000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000007d7291b0640000000000000000000000000000000000000000000000000000000006b2d04d70000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000007d7291b0640000000000000000000000000000000000000000000000000000000008eb18a800000000000000000000000000000000000000000000000000000089fe06a86e0000000000000000000000000000000000000000000000000000000006b2d04d700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000089fe06a86e0000000000000000000000000000000000000000000000000000000009cf67ec0"
+  says: "its limit for that chain lets out 9,482,758 syrupUSDC now and refills 227,525,760 a day"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "release-8037"
+  call: "0x50c57d3ecb41f5d917b5a6b4fcb86122d9dc6c3e"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000003008ab337d299820000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000089fe06a86e000000000000000000000000080ac24aa929eaf5013f6436cda2a7ba190f5cc0b0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000020000000000000000000000000eaf5b8241d843439994725cfb21b98d726d21d8e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0f1b1a46adeadf3c0d583ac86f40bc9e0b2e4ba2"
+  is: "0x0000000000000000000000000000000000000000000000000000089fe06a86e0"
+  says: "on the off-ramp's word the pool pays 9,482,758 syrupUSDC from the box to an account it names"
+  for: [what, evidence-3, justification, notes, whose]
+- id: "box-55d5"
+  call: "0x79209c183527bb0f1a8b51cd3c1a885d0021d429"
+  fn: "getLockBox()(address)"
+  is: "0x55d5cd350527a43b5061dc0dbdfcd3592560fadb"
+  says: "the syrupUSDT pool keeps its tokens in the lock box 0x55d5cd35"
+  for: [notes, whose]
+- id: "held-55d5"
+  call: "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x55d5cd350527a43b5061dc0dbdfcd3592560fadb"]
+  is: 52561236471864
+  says: "that box holds 52,561,236 syrupUSDT"
+  for: [notes, whose]
+- id: "limit-55d5"
+  call: "0x79209c183527bb0f1a8b51cd3c1a885d0021d429"
+  data: "0x2422ac450000000000000000000000000000000000000000000000003008ab337d2998200000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000080c72b38f40000000000000000000000000000000000000000000000000000000006b2d04d700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000080c72b38f400000000000000000000000000000000000000000000000000000000092821a80000000000000000000000000000000000000000000000000000008da7e2bea60000000000000000000000000000000000000000000000000000000006b2d04d70000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000008da7e2bea6000000000000000000000000000000000000000000000000000000000a128b6c0"
+  says: "its limit for that chain lets out 9,734,513 syrupUSDT now and refills 233,608,320 a day"
+  for: [notes]
+- id: "release-55d5"
+  call: "0x79209c183527bb0f1a8b51cd3c1a885d0021d429"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000003008ab337d299820000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000008da7e2bea60000000000000000000000000356b8d89c1e1239cbbb9de4815c39a1474d5ba7d0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000020111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000200000000000000000000000009547164b7b6451bd0ce32cd88d39df243efc6cf300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0f1b1a46adeadf3c0d583ac86f40bc9e0b2e4ba2"
+  is: "0x000000000000000000000000000000000000000000000000000008da7e2bea60"
+  says: "on the off-ramp's word the pool pays 9,734,513 syrupUSDT from the box to an account it names"
+  for: [notes, whose]
+- id: "close-lane"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "applyRampUpdates((uint64,address)[],(uint64,address)[],(uint64,address)[])()"
+  args: [[], [["3461204551265785888", "0x0f1b1a46adeadf3c0d583ac86f40bc9e0b2e4ba2"]], []]
+  from: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  is: ""
+  says: "one call by the router's owner takes this off-ramp off the router"
+  for: [justification, action, notes]
+- id: "close-owner"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "owner()(address)"
+  is: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  says: "the router's owner is CCIP's timelock"
+  for: [justification, action, notes]
+- id: "newer-lane"
+  call: "0x80226fc0ee2b096224eeac085bb9a8cba1146f7d"
+  fn: "isOffRamp(uint64,address)(bool)"
+  args: ["3461204551265785888", "0x408428bca0e24a25ac8baac1b70f64af257717c3"]
+  is: true
+  says: "the router also lists off-ramp 0x408428bc for this chain"
+  for: [justification, notes]
+- id: "newer-version"
+  call: "0x408428bca0e24a25ac8baac1b70f64af257717c3"
+  fn: "typeAndVersion()(string)"
+  is: "OffRamp 2.0.0"
+  says: "that off-ramp is the newer version"
+  for: [justification, notes]
+- id: "price-syrupusdg"
+  call: "0x87b65c4aaffa76881f9e96f3e7ed945ddfc3cd7a"
+  fn: "convertToAssets(uint256)(uint256)"
+  args: [1000000]
+  is: 1024320
+  says: "one syrupUSDG redeems for 1.024320 USDG, which sets its price here"
+  for: [notes, whose]
+- id: "price-syrupusdc"
+  call: "0x80ac24aa929eaf5013f6436cda2a7ba190f5cc0b"
+  fn: "convertToAssets(uint256)(uint256)"
+  args: [1000000]
+  is: 1199552
+  says: "one syrupUSDC redeems for 1.199552 USDC, which sets its price here"
+  for: [notes, whose]
+- id: "price-syrupusdt"
+  call: "0x356b8d89c1e1239cbbb9de4815c39a1474d5ba7d"
+  fn: "convertToAssets(uint256)(uint256)"
+  args: [1000000]
+  is: 1158592
+  says: "one syrupUSDT redeems for 1.158592 USDT, which sets its price here"
+  for: [notes, whose]
+- id: "price-usdg"
+  call: "0x14f0737d6b705259e521ea6e9e3506ac78dbd311"
+  fn: "latestAnswer()(int256)"
+  is: 100004731
+  says: "Chainlink prices USDG at $1.00004731"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-13
@@ -350,6 +482,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-16 ecrecover quorum, RMN blessing always true, off-ramp manual execution open to anyone, and each pool's release simulated from the listed off-ramp settle every claim; the value sums those pools"
   claims: "08486b1a6a2168c59540608902f775f34ec1e2a0b75cab8acc36426d700a9335"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover over 6 of 16 OCR signers (f+1), isBlessed pure true, manual exec after 3,600s; figures recomputed from feeds and syrup rates at block: $39.8M once, $638.6M day, $695.3M pools"
+  claims: "dac2a5796dd383b50f8a66adefaf6ad15bdddb663348592091fde0981611fe4a"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 - commitstore-700b6adc-rotate-signer-before-migrating
@@ -358,30 +496,35 @@ related:
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's Ink lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later, and token pools holding $152 million pay out on them.
+This CommitStore takes message roots for CCIP's Ink lane, on ECDSA signatures by 6 of 16 keys. Forged keys let anyone run fake messages an hour later. They pay about $40 million at once and $639 million in a day, from pools and lock boxes that hold $695 million.
 
 ## Evidence
 
 - The [commit store](https://etherscan.io/address/0x700b6adccfaa4c66638b1ad36bdefe2038794e02#code) recovers each report signature with ecrecover and needs f+1 of them: 6 of its 16 signers.
 - Its [risk network](https://etherscan.io/address/0x0b047953451a207743fb62541b21199b95190602#code) answers every blessing query with true, so no second check applies.
-- The [GHO pool](https://etherscan.io/address/0x06179f7c1be40863405f374e7f5f8806c728660a) pays a forged message from Ink: it holds 128.6 million GHO, with a limit of 5.0 million at once and 86.4 million a day.
+- The [syrupUSDG lock box](https://etherscan.io/address/0x94ba4a8dfd54d9ae5d2399a5a848b0cade6b581d) holds 260.8 million, and its pool pays a forged message from Ink: 11.0 million at once, then 264 million a day.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the curse and stores the root with a timestamp, then requires a configured transmitter as msg.sender (line 237) and exactly f+1 signatures (line 228; the commit store uses OCR2Base(false)), each recovered with ecrecover (line 256) to a distinct configured signer. At the block f = 5 and n = 16, so 6 signer keys and 1 transmitter key, 7 in all, commit any root. CommitStore.verify returns a root's timestamp only if isBlessed, but the risk network behind proxy 0x411de17f is RMN 2.1.0, whose isBlessed is pure and returns true: the blessing adds no key. The off-ramp 0x0f1b1a46 (EVM2EVMOffRamp 1.5.0) executes a committed message manually for anyone once 3,600 seconds have passed (line 337), so no execution key is needed; it calls the pool the token admin registry names, and the pool checks only that the Router lists the off-ramp. Its own aggregate rate limit is off. All 65 commit stores behind the Router's 1.2 and 1.5 off-ramps share these 16 signers and 16 transmitters, so the same 7 keys open every such lane. The owner, timelock 0x44835bbb (three-hour delay), can set new signers and transmitters, but every report is still checked with ECDSA: the fix is new verification code from Chainlink.
+Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the curse and stores the root with a timestamp, then requires a configured transmitter as msg.sender (line 237) and exactly f+1 signatures (line 228; the commit store uses OCR2Base(false)), each recovered with ecrecover (line 256) to a distinct configured signer. At the block f = 5 and n = 16, so 6 signer keys and 1 transmitter key, 7 in all, commit any root. CommitStore.verify returns a root's timestamp only if isBlessed, but the risk network behind proxy 0x411de17f is RMN 2.1.0, whose isBlessed is pure and returns true: the blessing adds no key. The off-ramp 0x0f1b1a46 (EVM2EVMOffRamp 1.5.0) executes a committed message manually for anyone once 3,600 seconds have passed (line 337), so no execution key is needed; it calls the pool the token admin registry names, and the pool checks only that the Router lists the off-ramp. Its own aggregate rate limit is off. All 65 commit stores behind the Router's 1.2 and 1.5 off-ramps share these 16 signers and 16 transmitters, so the same 7 keys open every such lane. The owner, timelock 0x44835bbb (three-hour delay), can only set other ECDSA signers.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools this lane reaches hold, $151,583,112, by basis `escrow`.
+- Header facts at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $695,311,578, by basis `escrow`.
 - What each pool holds and pays on this lane: GHO 128,634,224, 5,000,000 now and 86,400,000 a day; rsETH 12,080, 300 now and 300 a day; LINK 317,697, 55,000 now and 1,319,155 a day. Each release was simulated from the off-ramp.
-- The same money is on the holders' own cards (06179f7c, 55e5a21b, 1b7492c3) and on those of the other lanes: it must not be added up.
-- Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
-- Rated MEDIUM: the fix needs new verification code, not a setting.
+- The same money is on the holders' own cards (06179f7c, 55e5a21b, 1b7492c3) and on those of the other lanes: never add up the value or the amounts below.
+- At block 26,700,000 forged messages on this lane pay about $39.8 million at once and $638.6 million in the first 24 hours: per priced pool or box, its balance or its limit plus a day's refill, the smaller.
+- Signers and transmitters are read from storage slots 6 and 7 (16 each).
+- Rated LOW (#5421, the lead, 2026-12-26): one router call by its owner, simulated, takes this off-ramp off; 0x408428bc (2.0.0) serves the chain. Not checked: that every token works there.
+- Lock boxes: syrupUSDG 260,832,953 (94ba4a8d), 11,000,000 now, 263,926,080 a day; syrupUSDC 179,862,343 (80376eda), 9,482,758 now, 227,525,760 a day; syrupUSDT 52,561,236 (55d5cd35), 9,734,513 now, 233,608,320 a day.
+- Not in the value (no on-chain price): smaller ones.
 
 ### History
 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
-- 2026-12-14: confirmed MEDIUM by a second reader; checks added for the pool's support of this chain and for the curse state.
-- 2026-12-25: value moved from $0 to what the pools of this lane hold (`escrow`), read at block 26,700,000; releases simulated.
+- 2026-12-14: confirmed MEDIUM by a second reader.
+- 2026-12-25: value from $0 to what the pools and lock boxes hold; releases simulated.
+- 2026-12-26: MEDIUM to LOW (#5421): one router setting closes the lane.
+- 2026-12-26: syrup tokens priced and counted (#5500): $151,583,112 to $695,311,578.
