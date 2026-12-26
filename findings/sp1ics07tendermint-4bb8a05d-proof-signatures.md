@@ -127,6 +127,29 @@ checks:
   ref: 'https://github.com/cosmos/eureka-ops/blob/910761fd39d1735f53c49073a1de9346d3cc6686/broadcast/DeploySP1ICS07Tendermint.sol/1/run-1781781072035.json'
   says: the operators' deployment broadcast for this contract pins the program key the client stores
   for: [notes]
+- id: paused
+  call: "0xa348cfe719b63151f228e3c30eb424ba5a983012"
+  fn: "paused()(bool)"
+  at: 26700000
+  is: true
+  says: "the transfer app is paused at block 26,700,000"
+  for: [evidence-3, notes]
+- id: pause-log
+  logs: "0xa348cfe719b63151f228e3c30eb424ba5a983012"
+  topic: "0x62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a258"
+  from: 26699384
+  to: 26699384
+  count: 1
+  says: "it was paused at block 26,699,384"
+  for: [evidence-3, notes]
+- id: resume
+  call: "0xa348cfe719b63151f228e3c30eb424ba5a983012"
+  data: "0x3f4ba83a"
+  from: "0x7b96cd54aa750ef83ca90ea487e0ba321707559a"
+  at: 26700000
+  is: "0x"
+  says: "a Safe can resume it"
+  for: [evidence-3, notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -157,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The router uses this client for cosmoshub-0, updateClient verifies the pinned Ed25519-vote program's proof, and the cosmoshub-0 escrow holds $431,680."
   claims: "bf08925196e051ec16a4632d5229fc430e04f39a59fd3291417d7041d7ea66a3"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: updateClient (SP1ICS07Tendermint.sol 111-135, 524) accepts a proof of the pinned update program, whose tendermint verifier checks Ed25519 votes (pinned refs); router uses it for cosmoshub-0, escrow 0x0fa75c2c, paused at 26,699,384."
+  claims: "3de678915b9ff7ad011ad4fd77f171762cac0b554f9868caa19175ea96a3b41b"
 related: []
 ---
 
@@ -168,7 +197,7 @@ This light client records Cosmos Hub headers when an SP1 proof shows that two th
 
 - [updateClient](https://etherscan.io/address/0x4bb8a05d5b40df7a3b97770e1943461b681b62e9#code) accepts a header when a proof of its pinned update program verifies.
 - The [update program](https://github.com/lfdt-ibc/ibc-contracts/blob/04b976779b51360ceba9a6eb023ca33086ac30e4/packages/tendermint-light-client/update-client/src/lib.rs#L160) checks validator votes with tendermint's verifier, which uses [Ed25519](https://github.com/cometbft/tendermint-rs/blob/d8c361ec5597e3f9a005d7211eec9c74eb9b04df/tendermint/src/crypto/default/signature.rs#L8-L20).
-- The [IBC router](https://etherscan.io/address/0x3af134307d5ee90faa2ba9cdba14ba66414cf1a7#readProxyContract) uses this client for cosmoshub-0, whose transfer escrow is [0x0fa75c2c](https://etherscan.io/address/0x0fa75c2c49d7db7ed62c5fb70bf78ba614ae6a89).
+- The [IBC router](https://etherscan.io/address/0x3af134307d5ee90faa2ba9cdba14ba66414cf1a7#readProxyContract) uses this client for cosmoshub-0, whose transfer escrow is [0x0fa75c2c](https://etherscan.io/address/0x0fa75c2c49d7db7ed62c5fb70bf78ba614ae6a89). Its transfers have been paused since block 26,699,384; [a Safe](https://etherscan.io/address/0x7b96cd54aa750ef83ca90ea487e0ba321707559a) can resume them.
 
 ## Reviewer notes
 
@@ -190,7 +219,7 @@ updateClient (line 111) checks that the proof is for UPDATE_CLIENT_PROGRAM_VKEY 
 
 ### History
 
-- 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
-- 2026-12-09: judgment written for issue #266.
+- 2026-12-08: scaffolded by tools/new_finding.py at block 26588000; judged on 2026-12-09 (#266).
 - 2026-12-09: the finder's questions are settled and closed. Rating: HIGH stands (the fix needs the Cosmos Hub's validator set — many independent parties outside Ethereum — to move to post-quantum keys; the router could only switch the route off, which does not fix the escrow). Program key: the operators' deployment broadcast pins the same key the client stores (`program-key-record`), so the tag-pinned source is the deployed program. Team: the operators' own deployment record names this address (`team-record`), so `project` is `cosmos` (IBC Eureka, repo cosmos/eureka-ops).
 - 2026-12-09: the gate's team-name rule (#797) wants a check on `project`; the verified source's spec line names the team's cosmos org, and one now backs it.
+- 2026-12-26: transfer pause added (#5330); HIGH kept.
