@@ -3,8 +3,8 @@ id: dvn-bb9a16db-dvn-signer-quorum
 format: 2
 title: "LayerZero message verifier rests on two keys an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "Forged with two others, it releases $5.2 million; one owner can drop this verifier with one call."
+severity: MEDIUM
+justification: "Forged with two others, it releases $5.2 million; dropping it leaves those two, and no post-quantum one exists yet."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 8
   last:
 impact: funds-loss
-action: "Replace this verifier by one that checks a post-quantum signature, and have the applications that list it switch."
+action: "Deploy a verifier that checks a post-quantum signature, and have the adapter require it in place of these three."
 evidence_level: executed
 checks:
 - id: "recover"
@@ -143,6 +143,10 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000028000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000a4109a020e570cb0000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000a4109a020e570cb0000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
   says: "one forged message moves all 3,026.46 mETH from the adapter to the account it names: balances before and after"
   for: [what, justification, notes, whose, evidence-2]
+- id: "switch-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b9502aba0ebb2eb27523cb53deea0a5140a394d9/verifier-switch/README.md"
+  says: "the record of the fork run, with its script and output"
+  for: [what, justification, action, evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -155,18 +159,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2 of 2 signers; Mantle's mETH adapter requires it with two others; Multicall3 run of one forged message moves all 3,026.46 mETH; owner can drop it"
   claims: "f2369e80a37f9b1deff9060f3276d6a5d28c06c4aefd319bbca594384b899a6a"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show DVN needs 2 ecrecover signatures, the mETH adapter requires it with two other verifiers, and a forged message paid all 3,026 mETH; dropping it leaves the others."
+  claims: "5340af38e9c708b57f65ba851bf6aed8cd9119809fe910896dfbc4d1539763e3"
 related: []
 ---
 
 ## What happens
 
-This LayerZero verifier approves cross-chain messages on two ECDSA signatures. Mantle's mETH adapter, which holds $5.2 million, requires it. A quantum attacker who forges it with two other verifiers can fake a message that takes the mETH.
+This LayerZero verifier approves cross-chain messages on two ECDSA signatures. Mantle's mETH adapter, which holds $5.2 million, requires it. A quantum attacker who forges it with two other verifiers can fake a message that takes all the mETH at once. Dropping this verifier does not stop that.
 
 ## Evidence
 
 - The [verifier](https://etherscan.io/address/0xbb9a16db6fba266960fa95840af6801fe9db82fc#code) accepts 2 signatures, checked with ecrecover, to approve messages or to name a new administrator.
 - [Mantle's mETH adapter](https://etherscan.io/address/0x4f24535e67ebbdb274a1a7aa3e33339e05f0e46d) holds 3,026 mETH and pays all of it out on one message that this verifier, LayerZero Labs and Mantle's own verifier approve.
-- [The adapter's owner](https://etherscan.io/address/0x849738999ba1f3d995d28bdb35efa2e47b4c8203) can drop this verifier by a setter call.
+- [The adapter's owner](https://etherscan.io/address/0x849738999ba1f3d995d28bdb35efa2e47b4c8203) can drop this verifier. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/b9502aba0ebb2eb27523cb53deea0a5140a394d9/verifier-switch/README.md) the other two still took all the mETH; naming a hash-based one stopped it.
 
 ## Reviewer notes
 
@@ -176,7 +186,7 @@ DVN.execute (ADMIN_ROLE, DVN.sol line 176) checks MultiSig.verifySignatures: exa
 
 Forged together with it: LayerZero Labs (0x589dedbd, 2 of 3) and Mantle03 (0x55483369, 2 of 2), so six signatures. One forged message, run at the block, paid all 3,026.46 mETH to an account it names, so no rate limit holds a payout back. No other application on Ethereum names this verifier.
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from every application that needs it by a setter call. The other verifiers it can name today check ECDSA too.
+Rated MEDIUM (exposure rubric, step 3): dropping this verifier ends nothing, since the other two, forged, pass the same message. The owner's switch to a verifier with a post-quantum check does end it, and none is deployed yet.
 
 ### Checks
 
@@ -190,8 +200,11 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 - setConfig was simulated without this verifier, from the controller and from another account.
 - value.usd: the 3,026.46 mETH at the price tools/tokens.json gives.
 
+- Run on a fork at block 26,700,000 with test keys: three forged verifiers paid out all 3,026.46 mETH, two of the three nothing. After the owner dropped this one, the other two paid out all of it. After the owner named one hash-based test verifier instead, the three paid nothing and a hash-signed message paid its user.
+
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5279.
 - 2026-12-25: confirmed for issue #5302: the adapter is the only application that names this verifier, and one message releases its whole balance.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists to switch to (the owner, 2026-12-26, for LayerZero applications).

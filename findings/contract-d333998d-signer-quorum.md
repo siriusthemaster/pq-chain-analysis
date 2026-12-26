@@ -3,8 +3,8 @@ id: contract-d333998d-signer-quorum
 format: 2
 title: "Hyperlane module for three chains trusts two of three ECDSA validator keys"
 status: confirmed
-severity: LOW
-justification: "Two forged keys pass any message; the one account that owns the bridge and Mailbox can name another module."
+severity: MEDIUM
+justification: "Two forged keys pass any message; the owner can switch the module, but no post-quantum one exists to switch to."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the routes to a module that checks post-quantum validator signatures."
+action: "Deploy a module that checks post-quantum signatures and make it the default; pause the bridge if a forgery got in first."
 evidence_level: bytecode
 checks:
 - id: vt
@@ -172,6 +172,7 @@ checks:
   is: 0x
   says: the owner account can upgrade the bridge at the block
   for:
+  - what
   - evidence-3
   - notes
 - id: other-upgrades
@@ -249,6 +250,7 @@ checks:
   is: empty
   says: the owner is an account without code
   for:
+  - what
   - notes
 - id: route-handle
   source: '0xc625deaabc944b503d81dd2f8b39f844c2b04791'
@@ -304,6 +306,8 @@ checks:
   is: 0x
   says: the owner can pause the bridge
   for:
+  - action
+  - evidence-3
   - notes
 - id: route-mailbox
   call: '0x8932fe7726c1ee743f662f485c3e5a5d1d595f71'
@@ -454,6 +458,40 @@ checks:
   says: for a message from chain 6714, 0x0973ca03 hands the check to 0xd333998d
   for:
   - evidence-2
+- id: owner-signed
+  nonce: '0x73d7297753f47414a436c1b4123c5113917a496d'
+  min: 1
+  says: the owner has sent transactions, so its public key is known
+  for:
+  - what
+  - notes
+- id: claim-booked
+  source: '0xc625deaabc944b503d81dd2f8b39f844c2b04791'
+  file: contracts/HyperlaneTokenBridge.sol
+  line: 295
+  has: pendingClaims[tokenId][recipient] += amountLocal;
+  says: a message above the daily limit books a claim for its recipient
+  for:
+  - evidence-3
+  - notes
+- id: claim-pays
+  source: '0xc625deaabc944b503d81dd2f8b39f844c2b04791'
+  file: contracts/HyperlaneTokenBridge.sol
+  line: 356
+  has: function claimPending(bytes32 _tokenId, address _recipient, uint256 _amount) external whenNotPaused nonReentrant {
+  says: a booked claim is paid without asking the module again, unless the bridge is paused
+  for:
+  - evidence-3
+  - action
+  - notes
+- id: switch-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/b9502aba0ebb2eb27523cb53deea0a5140a394d9/verifier-switch/README.md'
+  says: the record of the fork run, with its script and output
+  for:
+  - justification
+  - action
+  - evidence-3
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -472,19 +510,25 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the module fixes two of three validators in code, bridge 0x8932fe77 uses it as the Mailbox default and holds 52.9M DAI and more across three chains, its daily limits are checked, and Mailbox owner 0x73d72977 can switch the default module in one call or upgrade the bridge."
   claims: "f2aecbfe0c3974027f91d993932dd10a0eb44c510eb0e31965f993f11969ae93"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the module fixes 3 validators with threshold 2 via ecrecover, three chains route a DAI/USDT/USDC bridge through it, and one owner switch; the PQ-17 card is a different issue."
+  claims: "ef4aef4b04ec4bae65d45642012f69e6863703ad0d17ca505bcf3e777dd688a1"
 related:
 - contract-d333998d-fixed-signer
 ---
 
 ## What happens
 
-This Hyperlane module checks that messages from three chains are genuine: two of its three validators must sign each with ECDSA. One bridge relies on it and holds 52.9 million DAI and $2.4 million more. A quantum attacker with two keys can fake messages and take it, up to 20 million DAI a day.
+This Hyperlane module accepts messages from three chains once two of its three validators sign with ECDSA. One bridge relies on it and holds 52.9 million DAI and $2.4 million more. A quantum attacker with two of the keys can take 20 million DAI a day; with the owner's key, all at once.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xd333998d75e49efc88037aacc07a357e4b17e808#code) names its three validators and the threshold of two in its own code, so nothing can change them.
 - [One route](https://etherscan.io/address/0x8932fe7726c1ee743f662f485c3e5a5d1d595f71) holds 52,888,401.61 DAI and 1,310,744.42 USDT and accepts messages from three chains through this module.
-- [One account](https://etherscan.io/address/0x73d7297753f47414a436c1b4123c5113917a496d) owns the bridge and the Mailbox; with its key, an attacker can upgrade the bridge and take everything at once.
+- [One account](https://etherscan.io/address/0x73d7297753f47414a436c1b4123c5113917a496d) owns bridge and Mailbox. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/b9502aba0ebb2eb27523cb53deea0a5140a394d9/verifier-switch/README.md) it replaced the module: new forgeries failed, but a claim booked before still paid out until a pause.
 
 ## Reviewer notes
 
@@ -502,9 +546,12 @@ verify(metadata, message) recovers two signatures over the message's checkpoint 
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a caller check: any account can deliver a message.
 - Ruled out: a setter: the validators are part of the code.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+
+- Fork run at the block with test keys: a forged message paid 20 million DAI, a second booked the other 32,888,402 as a claim. After the owner's setDefaultIsm to a hash-based test module, forgeries were refused, but the booked claim paid 20 million DAI a day later; paused, it was refused.
+- The same owner holds the bridge 0x250ba4e7 and its Mailbox.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: re-rated MEDIUM to LOW (exposure rubric, step 3): the Mailbox's owner can switch to another module with one setter call.
+- 2026-12-26: LOW to MEDIUM: no post-quantum module is deployed to switch to (the owner's reason of 2026-12-26 for LayerZero applications, applied here).
