@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed owner key, no setter or proxy, PEG and pUSD held read at the block; owner signs tokens out; MEDIUM per step 3."
   claims: "416a1055992335368e3b4492ed87cb6759589909132402977c5a64191cff0bfa"
+- who: "siriusthemaster:reader-5473, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 18 checks re-ran ok at block 26700000: PegNetBridgePool pays PEG/pUSD on fixed constructor owner ECDSA signature via ecrecover, no setter/upgrade/token rescue."
+  claims: "fca13705043439158325e51e01902e19e90b37a63621091b79feaa50dd4f7cc0"
 related:
 - pegnetbridgepool-0e07ddfd-fixed-signer
 ---

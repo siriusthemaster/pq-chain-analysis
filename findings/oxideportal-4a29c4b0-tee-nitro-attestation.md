@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every payout recovers a signer and requires a registered TEE key whose Nitro P-384 attestation chains to a pinned AWS root; the portal and registry have no owner, and the root is immutable."
   claims: "99ebf641dc3a567bebf02d7c769c9a37de216030093c6990d33b2e80768d3f1c"
+- who: "siriusthemaster:reader-5473, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks re-ran ok at block 26598000: OxidePortal (steakUSDC) gates withdrawals/refunds on AWS Nitro P-384 attested TEE ECDSA keys + BN254 proofs, non-upgradeable, no own exit."
+  claims: "fc3b17138322da841999952abbd7925ddd54ffa18d6aeec1587e4ba4b2245011"
 related:
 - oxideportal-4a29c4b0-rotate-signer-before-migrating
 ---
