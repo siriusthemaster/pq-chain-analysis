@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: Checks and trace 0x710747c5 settle it: the vault's finalityVerifier is this contract, which verified via the gateway's unfrozen v6.1.0 Groth16/BN254 route before the USDC payout"
   claims: "33dad093789345b53cb96914c4db456a049bb2d895f36a608995df2221a25ae3"
+- who: "siriusthemaster:reader-5626, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks re-ran ok at block 26588000: fixed finality verifier of USDC vault 0xe7a432a2 calls fixed SP1 gateway v6.1.0 Groth16/BN254, no vault setter or upgrade."
+  claims: "22113650406297886d5f5d961ff5179df1f87573d83a88c0c70e1cc54eed5be6"
 related: []
 ---
 

@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The batch proof is checked through the client's VERIFIER() and anyone may submit; the tokens are a five-token votable test collection whose router is a proxy of the verified ICS26Router, and nothing counts the votes or pays a royalty, so a forged batch mints the claim itself and nothing else is shown. LOW on the route freeze."
   claims: "d65969c0b2566b657bcd089ce8c75449b2df1cb8771b7a9db4a9718a71c4bd7f"
+- who: "siriusthemaster:reader-5626, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks re-ran ok at block 26588000: unverified ERC-721 claim bridge routes SP1 Groth16/BN254 proofs via Cosmos Hub light client to SP1 gateway, any sender submits."
+  claims: "c83cd40e0abe0e41acba60d26a86e2fe2d8e45810d7d83d81349bc56b7ab7dad"
 related: []
 ---
 

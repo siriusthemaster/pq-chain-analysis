@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: every claim settled: submitBatch (BadBridge.sol:146) verifies via the gateway, whose unfrozen v6.1.0 route is the BN254 Groth16 verifier; proven/claim mint confirmed in source"
   claims: "9eff44de22c88abb73cfd117a9659e79e1c5f25b301d86c39a915d6c447a0546"
+- who: "siriusthemaster:reader-5626, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 16 checks re-ran ok at block 26588000: BadBridge verifies SP1 Groth16/BN254 proofs via fixed IBC light client and SP1 gateway v6.1.0, no owner/upgrade."
+  claims: "cdc4c19a30efc334c1870cf4a5642898c1dbe8cb9a66524834e9ed8b40665208"
 related:
 - badbridge-496f8d31-signed-shortcut-lost
 ---
