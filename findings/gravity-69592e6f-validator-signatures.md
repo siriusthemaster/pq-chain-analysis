@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySig (Gravity.sol:1553) is plain ECDSA, checkValidatorSignatures (1602-1640) sums power past state_powerThreshold 2834678415, submitBatch pays out (1822); no owner/pause/upgrade"
   claims: "02a2e6c11f15fcb6c24e68a7881e4477a504866c31c722836dc408a4747b5435"
+- who: "siriusthemaster:reader-5480, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks re-ran ok at block 26598000: Sommelier Gravity bridge checks 2/3 power ECDSA validator signatures via ecrecover, no owner/pause/upgrade, live valset updates."
+  claims: "b84a8c64de470d25de7e8d1bf7cc36e69bd73c383730413b9ba4b27435d51ea9"
 related:
 - gravity-69592e6f-rotate-signer-before-migrating
 - gravity-a4108aa1-validator-signatures

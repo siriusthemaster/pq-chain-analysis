@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySig is ECDSA only (Gravity.sol:161); submitBatch, updateValset and submitLogicCall need over constant_powerThreshold (line 71) of valset power; no owner, pause or upgrade"
   claims: "8c740c3319a412f54f5d8b65403f626466e6dc2636fd9a88a944742498f3c224"
+- who: "siriusthemaster:reader-5480, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks re-ran ok at block 26598000: Gravity Bridge checks 2/3 power ECDSA validator signatures via ecrecover, no owner/pause/upgrade, live batches."
+  claims: "38e2475fbbde56a50747aad7a11fb2d10ef2998e781b2e149df0fd50525e261d"
 related:
 - gravity-a4108aa1-rotate-signer-before-migrating
 - gravity-a4108aa1-sender-gas-limits

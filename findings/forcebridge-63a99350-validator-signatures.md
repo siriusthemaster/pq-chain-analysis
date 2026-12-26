@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validatorsApprove recovers 3-of-4 stored validators with ecrecover (ForceBridge.sol:237) and unlock pays records' recipients; threshold 3 and 4 validators read at block; no owner or upgrade."
   claims: "337abcf14d66dc83341897da506af7ad4ba7ba6e692a9b014bf4b517979766d1"
+- who: "siriusthemaster:reader-5480, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks re-ran ok at block 26600000: ForceBridge unlocks on 3-of-4 ECDSA validators via ecrecover, no owner/upgrade, changeValidators only rotates ECDSA keys."
+  claims: "8bcc860d670226735c3b1406437524889463c2cf1d2452f1cd31042f04b55461"
 related: []
 ---
 
