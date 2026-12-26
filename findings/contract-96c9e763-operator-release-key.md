@@ -1,10 +1,10 @@
 ---
 id: contract-96c9e763-operator-release-key
 format: 2
-title: A second renounced-owner custody box gates release on an unsigned key
+title: "A renounced bridge vault pays out on one key that nobody can replace"
 status: confirmed
 severity: CRITICAL
-justification: Same mechanism as 0xd44b683d; the owner renounced, so no path ever replaces the one release key.
+justification: "One key releases everything locked; it can be set only once and the owner renounced, so nobody can replace it."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x96c9e7634c6713c32687df25c72111775c915d5e"
-  name:
+  name: "CappedFixedPushBridgeVaultKv2"
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x96c9e7634c6713c32687df25c72111775c915d5e#code
   proxy_of:
   copies: 1
@@ -30,8 +30,8 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: No fix is possible without a redeploy; retire this address before it is ever used for custody.
-evidence_level: bytecode
+action: "Deploy a new vault whose release needs a post-quantum check, and use this one for no deposits."
+evidence_level: source
 checks:
 - id: releaser
   call: "0x96c9e7634c6713c32687df25c72111775c915d5e"
@@ -85,26 +85,81 @@ checks:
 - id: pushbridge
   bytecode: "0x96c9e7634c6713c32687df25c72111775c915d5e"
   has: 507573684272696467653a637573746f64793a7631
-  says: the code embeds the string PushBridge:custody:v1, a project marker (no verified source names it)
+  says: the code embeds the string PushBridge:custody:v1, a project marker
   for:
   - notes
 - id: cap
   call: "0x96c9e7634c6713c32687df25c72111775c915d5e"
   fn: cap()(uint256)
   is: 1000000000000000000
-  says: custody can hold up to 1 ETH once lock() is used
+  says: the vault takes at most 1 WETH in all
   for:
-  - what
-  - action
+  - evidence-3
+  - notes
 - id: reserves
   call: "0x96c9e7634c6713c32687df25c72111775c915d5e"
   fn: reserves()(uint256)
   is: 0
-  says: no deposit has been locked here yet
+  says: nothing is locked at the block
   for:
   - what
+  - evidence-3
+- id: release-gate
+  source: "0x96c9e7634c6713c32687df25c72111775c915d5e"
+  file: src/CappedPushBridgeVault.sol
+  line: 492
+  has: "if (releaser == address(0) || msg.sender != releaser) revert NotReleaser();"
+  says: release takes only the releaser
+  for: [what, evidence-1, notes]
+- id: relay-gate
+  source: "0x96c9e7634c6713c32687df25c72111775c915d5e"
+  file: src/CappedPushBridgeVault.sol
+  line: 510
+  has: "if (SignedRelease.signer(block.chainid, address(this), signed, to, amount, requestId) != authorized) {"
+  says: relayRelease takes a release the releaser signed, from any caller
+  for: [what, evidence-1, justification, notes]
+- id: relay-recover
+  source: "0x96c9e7634c6713c32687df25c72111775c915d5e"
+  file: src/SignedRelease.sol
+  line: 120
+  has: "return ecrecover(digest, 27 + signed.yParity, signed.r, signed.s);"
+  says: that signature is checked with ecrecover
+  for: [what, evidence-1, notes]
+- id: pay
+  source: "0x96c9e7634c6713c32687df25c72111775c915d5e"
+  file: src/CappedPushBridgeVault.sol
+  line: 534
+  has: "token.safeTransfer(to, amount);"
+  says: both ways pay the vault's token to the named account
+  for: [what, evidence-1, notes]
+- id: set-once
+  source: "0x96c9e7634c6713c32687df25c72111775c915d5e"
+  file: src/CappedPushBridgeVault.sol
+  line: 200
+  has: "if (releaser != address(0)) revert ReleaserAlreadySet();"
+  says: a releaser can be set only once
+  for: [what, evidence-2, justification, action]
+- id: raise-only
+  source: "0x96c9e7634c6713c32687df25c72111775c915d5e"
+  file: src/VaultCap.sol
+  line: 62
+  has: "if (newCap <= previous) revert CapNotRaised(previous);"
+  says: the cap can only be raised
+  for: [evidence-3, notes]
+- id: token
+  call: "0x96c9e7634c6713c32687df25c72111775c915d5e"
+  fn: token()(address)
+  is: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  says: the vault holds WETH
+  for: [what, evidence-1, evidence-3]
+- id: cap-admin
+  call: "0x96c9e7634c6713c32687df25c72111775c915d5e"
+  fn: capAdmin()(address)
+  is: "0x491ae4a7be91bb6b84232bac79a9cd5ab017e715"
+  says: one account can raise the cap
+  for: [evidence-3, notes]
 sources:
-- who: "CPerezz:01a257fe"
+- who: "CPerezz:01a257fe, Claude"
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
@@ -115,30 +170,38 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same-code proves the byte-identical copy with its own unsigned releaser; owner-renounced and reserves settle the rest; every claim is check-backed and no other finding covers the address."
   claims: "84b1575965b8f081600b66b20be10d4e0e6090565d89d58987d0666a99ab482f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release/relayRelease pay only for the single EOA releaser (ecrecover, SignedRelease.sol 120); setReleaser is once-only and the owner is renounced (tx 0x5295d5cb); reserves 0, cap 1 WETH read ok."
+  claims: "bcae5e084bef464bbf7db0cb6f5e86264edb6f24f633145726e726697e0dd89f"
 related:
 - contract-d44b683d-operator-release-key
 ---
 
 ## What happens
 
-A second copy of the renounced-owner, single-release-key custody contract 0xd44b683d. The owner renounced after setting a releaser that has never signed, and nothing is locked here. Once it signs, a CRQC could recover its key and drain the 1 ETH cap, with no admin able to replace it.
+This bridge vault holds WETH that users lock and pays it out on one ECDSA key's word, by its call or by a release it signed that anyone submits. Nobody can replace that key. Once it has signed, a quantum attacker can recover it and take whatever is locked. The vault is empty today.
 
 ## Evidence
 
-- [The contract](https://etherscan.io/address/0x96c9e7634c6713c32687df25c72111775c915d5e#code) runs the identical bytecode as 0xd44b683d, with its own fixed, never-signed releaser.
-- [Ownership is renounced](https://etherscan.io/address/0x96c9e7634c6713c32687df25c72111775c915d5e#readContract); no deposit has been locked yet.
+- [The code](https://etherscan.io/address/0x96c9e7634c6713c32687df25c72111775c915d5e#code) pays WETH when the releaser calls `release`, or when anyone hands `relayRelease` a release that recovers to the releaser by ECDSA.
+- It accepts a releaser only once, and [its owner has renounced](https://etherscan.io/address/0x96c9e7634c6713c32687df25c72111775c915d5e#readContract), so the key is fixed for good.
+- Anyone can still lock WETH, [up to a cap](https://etherscan.io/address/0x96c9e7634c6713c32687df25c72111775c915d5e#readContract) of 1 WETH in all that one account can only raise; nothing is locked at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Identical runtime code to contract-d44b683d-operator-release-key (all 10,525 bytes match; the code embeds the string `PushBridge:custody:v1`), with its own deployment settings: `release(address,uint256,bytes32)` checks only `msg.sender == releaser` against a request-id commitment, the owner renounced after the one `setReleaser` call, and no deposit has been locked here yet. The releaser is a single ECDSA-keyed EOA whose key a CRQC recovers the first time it signs; nothing can ever replace it.
+The runtime is that of contract-d44b683d-operator-release-key (all 10,525 bytes), with its own settings. release (CappedPushBridgeVault.sol 491) requires msg.sender to be the releaser. relayRelease (503) takes a signed release from anyone and requires SignedRelease.signer, an ecrecover over a type-2 transaction hash (SignedRelease.sol 120), to give the releaser. Both reach _release (518), which refuses a used request id and an amount above the reserves, then sends the token. setReleaser (199) reverts once a releaser is set, and is onlyOwner; the owner is zero. lock (217) and lockOrder (244) take WETH within the cap and stay open. The only other role, capAdmin 0x491ae4a7, can raise the cap or hand its role on (VaultCap.sol 57); it cannot lower the cap, move funds or change the releaser. Nothing pauses the vault, and depositors have no exit without the releaser.
 
 ### Checks
 
-- Header facts at block 26,590,000.
-- Ruled out: not a proxy; no `upgradeTo`/`upgradeToAndCall` selector. Byte-identical to 0xd44b683d's runtime code, so the project marker is read off this address's own code.
-- The releaser's public key is not on chain at this block (nonce 0). The contract's design makes exposure certain the first time the releaser signs, so the finding stands; the question that gated it is settled as presumed-live in History.
+- Header facts at block 26,590,000; read again at block 26,713,000: the same releaser, cap and empty reserves.
+- Verified on Sourcify (exact match, 2026-12-12) and Etherscan; the card was re-read against that source.
+- Ruled out: a proxy or an upgrade selector.
+- The releaser has sent no transaction at the block (nonce 0) and nothing was ever locked, so its public key is not known to be public. A signed release exposes it even when someone else submits it. Every payout needs one, so exposure is certain with the first; presumed live (see History).
 
 ### History
 
@@ -147,3 +210,4 @@ Identical runtime code to contract-d44b683d-operator-release-key (all 10,525 byt
 - 2026-12-09: the releaser key is treated as live (presumed-live rule): it has not signed yet, and exposure is certain on its first signature.
 - 2026-12-09: who runs it stays unknown (no verified source, no name); it does not gate confirmation (lead ruling, task #209).
 - 2026-12-09: confirmed for #670 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
+- 2026-12-26: re-read against the source verified on 2026-12-12 (#5441): it holds WETH, not ETH; a signed release passes from any caller; the cap can be raised.
