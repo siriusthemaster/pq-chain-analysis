@@ -4,7 +4,7 @@ format: 2
 title: Celer's pegged-token bridge mints on keys a quantum computer could forge
 status: confirmed
 severity: MEDIUM
-justification: Forged SGN signatures mint unbacked pegged tokens; no upgrade exists, so the fix is a new bridge.
+justification: "Forged SGN keys mint unbacked tokens; each token's owner can move the mint right to a bridge with another check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a pegged-token bridge that checks post-quantum signatures and move minting to it.
+action: "Build a bridge that checks post-quantum signatures, and have each token's owner move the mint right to it."
 evidence_level: source
 checks:
 - id: verifier
@@ -237,6 +237,34 @@ checks:
   says: Celer's own docs list this address as its pegged-token bridge on Ethereum
   for:
   - project
+- id: aelin-setter
+  source: "0xa9c125bf4c8bb26f299c00969532b66732b1f758"
+  file: MultiBridgeToken.sol
+  line: 51
+  has: "function updateBridgeSupplyCap(address _bridge, uint256 _cap) external onlyOwner {"
+  says: "the owner of AELIN decides which bridges may mint it, and how much"
+  for: [evidence-3, justification, action, notes]
+- id: aelin-revoke
+  call: "0xa9c125bf4c8bb26f299c00969532b66732b1f758"
+  data: "0x4ce2f71a00000000000000000000000016365b45eb269b5b5dacb34b4a15399ec79b95eb0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xf380166f8490f24af32bf47d1aa217fba62b6575"
+  is: "0x"
+  says: "its owner can take the mint right from this bridge"
+  for: [evidence-3, justification, action, notes]
+- id: aelin-grant
+  call: "0xa9c125bf4c8bb26f299c00969532b66732b1f758"
+  data: "0x4ce2f71a000000000000000000000000616161616161616161616161616161616161616100000000000000000000000000000000000000000000d3c21bcecceda1000000"
+  from: "0xf380166f8490f24af32bf47d1aa217fba62b6575"
+  is: "0x"
+  says: "and give it to another bridge"
+  for: [evidence-3, justification, action, notes]
+- id: aelin-stranger
+  call: "0xa9c125bf4c8bb26f299c00969532b66732b1f758"
+  data: "0x4ce2f71a000000000000000000000000616161616161616161616161616161616161616100000000000000000000000000000000000000000000d3c21bcecceda1000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2745a-9d12-759f-8d6d-741ffcc26b7a"
   date: 2026-12-14
@@ -249,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint calls the immutable sigsVerifier, Bridge 0x5427fefa, whose Signers recover ECDSA over a two-thirds power quorum, then mints the request's token; the AELIN token caps this bridge at the maximum"
   claims: "ec92edb1e6b3398a8ab7fdacb29dc445f59cc7dae72a10870d6eb1c94bbe091b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint trusts the immutable verifier's ECDSA quorum; the owner of every token it minted can take the mint right away, read by simulated calls; checks hold"
+  claims: "1d17d080afc4d99cda23cd928b7cac912ad8c30ecca095da8578b494b0735fc4"
 related:
 - bridge-5427fefa-signer-quorum
 - originaltokenvault-b37d31b2-signer-quorum
@@ -257,13 +291,13 @@ related:
 
 ## What happens
 
-Celer's pegged-token bridge mints a token when signers holding over two thirds of the SGN's signing power sign the request with ECDSA. A quantum attacker who derives enough signer keys mints unbacked tokens; the tokens' holders and the collateral behind them pay. The verifier is fixed at deployment.
+Celer's pegged-token bridge mints a token when signers holding over two thirds of the SGN's signing power sign the request with ECDSA. A quantum attacker who derives enough signer keys mints unbacked tokens at the holders' expense. Each token's owner decides which bridge may mint.
 
 ## Evidence
 
 - [mint](https://etherscan.io/address/0x16365b45eb269b5b5dacb34b4a15399ec79b95eb#code) checks the SGN signatures through the Bridge, then mints the token and account the signed request names.
 - [Signers](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code) recovers each signature with ECDSA and needs over two thirds of the signing power.
-- The [verifier is immutable](https://etherscan.io/address/0x16365b45eb269b5b5dacb34b4a15399ec79b95eb#code) and the bridge has no upgrade path, so only another ECDSA signer set can replace the keys.
+- The [verifier is immutable](https://etherscan.io/address/0x16365b45eb269b5b5dacb34b4a15399ec79b95eb#code). The owner of [AELIN](https://etherscan.io/address/0xa9c125bf4c8bb26f299c00969532b66732b1f758#code), Celer's governance, can take the mint right from this bridge and give it to a new one.
 
 ## Reviewer notes
 
@@ -280,9 +314,10 @@ mint(_request, _sigs, _signers, _powers) builds the domain keccak256(chainid, th
 - delays: delayPeriod 21,600 seconds and epochLength 21,600 seconds; the AELIN pegged token's cap is five tokens per epoch with a threshold of three; the AELIN token's own cap on this bridge's mints is the maximum, so only the epoch cap bounds a forged mint
 - value at the block: no ETH and no priced tokens; the pegged tokens it mints are not priced, and the tool's $0 is its holdings only
 - Separate issues on the verifier: the Bridge's own card and the two vaults' cards, named in related
-- Rated MEDIUM: the verifier cannot be changed, so the fix is a new deployment that minters and users move to
+- Rated MEDIUM (R1): the verifier cannot be changed, but a token's owner ends the forgery for that token by moving the mint right to a new bridge, which has to be built first. Run on a fork at block 26,700,000 for AELIN: this bridge minted before and was refused after, and the new address minted. Holders keep their tokens. Owners of other pegged tokens were not read
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26620000 and written from the checks above.
 - 2026-12-14: confirmed for #2633: the tokens' own bridge caps, delay thresholds and owners read; MEDIUM kept.
+- 2026-12-26: the token owners' control of the mint right named as the fix (#5330). MEDIUM kept.
