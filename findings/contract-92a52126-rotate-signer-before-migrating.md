@@ -38,7 +38,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-4589, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified on-chain at block 26660000: unverified 2-of-3 fixed-owner multisig using ecrecover with no ERC-1271 or owner rotation; no verified source on Sourcify/Etherscan/Routescan; kept candidate on whose funds it holds."
+  claims: "f1f7c798a96b8305c1d40c58489aa3f71771a5f50cd649d61b5a912c059fae89"
 related: []
 primitive: ecrecover
 checks:
@@ -204,13 +210,15 @@ The runtime code is 2,530 bytes and not a proxy. Function execute(uint8[],bytes3
 - Ruled out: an upgrade, owner setter or ERC-1271 path; the code family has 84 addresses running this runtime code at the block.
 - Blockscout gap: during verification the explorer returned HTTP 500; Sourcify and Routescan returned no source. This card rests on bytecode.
 
+- Verified source checked on Sourcify, Etherscan and Routescan (2026-12-25 and 2026-12-26): none found, so contract.code stays decompiled. On-chain transfers: 5 in from 4 senders (0.0688 ETH), 1 out (0.0094 ETH).
+
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: read the decompiled code and filed as candidate from task #3905.
+- 2026-12-20: #3946: re-read decompiled paths; a wallet's own owner set, re-patterned from PQ-15 to PQ-17.
+- 2026-12-26: #4589: no verified source on Sourcify, Etherscan or Routescan (stays decompiled); kept candidate in findings/ on whose funds it holds.
 
 ### Questions
 
-- Blockscout returned HTTP 500 during verification, so its source could not be checked; is verified source available elsewhere? Whose funds does the multisig control?
-- 2026-12-20: #3946 (another family than the finder's): re-read the decompiled paths; a wallet's own owner set,
-  not a signature others relied on, so re-patterned from PQ-15 (CRITICAL) to the PQ-17 notice.
+- Whose funds does the multisig control? On-chain transfer history shows 5 incoming transfers from 4 senders (0.0688 ETH, none of which is one of the 3 stored owners) and 1 outgoing transfer (0.0094 ETH) submitted by deployer 0xb55f7af6...; without verified source or labels, this does not prove whether the remaining 0.0594 ETH is the owners' own or third-party funds.

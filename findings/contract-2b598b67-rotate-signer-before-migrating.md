@@ -38,7 +38,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-4589, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified on-chain at block 26660000: unverified 1-of-2 fixed-owner wallet using ecrecover with fixed executor and no ERC-1271 or owner rotation; no verified source on Sourcify/Etherscan/Routescan; kept candidate on whose funds it holds."
+  claims: "87ee78aa88148d4139931c1e295edceeae7fb9c08a169ec16ae020104be2d70e"
 related: []
 primitive: ecrecover
 checks:
@@ -204,13 +210,15 @@ The runtime code is 1,479 bytes and not a proxy. Function execute(uint8[],bytes3
 - Ruled out: an upgrade, owner setter or ERC-1271 path; the code family has 2 addresses running this runtime code at the block.
 - Blockscout gap: during verification the explorer returned HTTP 500; Sourcify and Routescan returned no source. This card rests on bytecode.
 
+- Verified source checked on Sourcify, Etherscan and Routescan (2026-12-25 and 2026-12-26): none found, so contract.code stays decompiled. On-chain transfers: 1 in of 0.05 ETH from deployer 0xe70df3d9..., 0 outgoing.
+
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: read the decompiled code and filed as candidate from task #3905.
+- 2026-12-20: #3946: re-read decompiled paths; a wallet's own owner set, re-patterned from PQ-15 to PQ-17.
+- 2026-12-26: #4589: no verified source on Sourcify, Etherscan or Routescan (stays decompiled); kept candidate in findings/ on whose funds it holds.
 
 ### Questions
 
-- Blockscout returned HTTP 500 during verification, so its source could not be checked; is verified source available elsewhere? Whose funds does the executor hold?
-- 2026-12-20: #3946 (another family than the finder's): re-read the decompiled paths; a wallet's own owner set,
-  not a signature others relied on, so re-patterned from PQ-15 (CRITICAL) to the PQ-17 notice.
+- Whose funds does the executor hold? On-chain transfer history shows 1 incoming ETH transfer of 0.05 ETH from deployer 0xe70df3d9... and 0 outgoing transfers; without verified source or labels, this does not definitively prove whether the balance is the operator's own or held for another party.

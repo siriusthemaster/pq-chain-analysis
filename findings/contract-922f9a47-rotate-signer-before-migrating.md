@@ -224,12 +224,30 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what, justification]
+- id: admin-owner
+  call: "0x000000000035d750d1f69a9849e8a976f25c01ef"
+  fn: owner()(address)
+  is: "0x7b97c2cfd814f03af3da7d793ad9aafd3dea1b47"
+  says: "the admin proxy (PropAMMEthereumFront) is owned by a verified TimelockController"
+  for: [notes]
+- id: admin-timelock-delay
+  call: "0x7b97c2cfd814f03af3da7d793ad9aafd3dea1b47"
+  fn: getMinDelay()(uint256)
+  is: "86400"
+  says: "the owner TimelockController enforces a 24-hour (86,400 s) delay"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-4589, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified on-chain at block 26590000: co-signer slot 3 uses ECDSA without ERC-1271 fallback; admin proxy (PropAMMEthereumFront) is owned by TimelockController 0x7b97c2cf (86400s delay); kept candidate on bit 204."
+  claims: "1688a9ee5a689c53f38b54359d082536ce455da48b5c48d58d1936b621075b18"
 related: []
 ---
 
@@ -269,6 +287,9 @@ flag bit in an action asks for a slot-3 co-signature over an EIP-191 version-0 d
 - Which stored key the 0x51554f54 entry checks was read by following the stack from pc 0x12a to pc 0x6b5 (slot 1).
 - Both keys have no code at the block. Not verified on Sourcify or Etherscan. Value $0 (scaffold).
 
+- No verified source on Sourcify, Etherscan or Routescan (2026-12-26; stays bytecode).
+- Admin proxy 0x000000000035d750... (PropAMMEthereumFront) is owned by verified TimelockController 0x7b97c2cf... (86,400 s delay).
+
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
@@ -279,7 +300,8 @@ flag bit in an action asks for a slot-3 co-signature over an EIP-191 version-0 d
 - 2026-12-14: the main key's ECDSA-then-ERC-1271 check is not affected under the #1030 ruling; the co-signer's
   ECDSA-only check, which only a 65-byte signature passes, keeps the notice (task #1637).
 
+- 2026-12-26: #4589: no verified source (stays bytecode); admin owner resolved (TimelockController 0x7b97c2cf..., 86,400 s delay); kept candidate on bit 204.
+
 ### Questions
 
-- What a co-signed record unlocks later (its bit 204) is not resolved, nor who controls the admin contract (an
-  EIP-1967 proxy of 0xe8d3160d…).
+- What a co-signed record unlocks later (its bit 204) is not resolved.

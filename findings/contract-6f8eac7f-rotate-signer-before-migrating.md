@@ -38,7 +38,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader-4589, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified on-chain at block 26660000: unverified 2-of-3 fixed-owner vault using ecrecover with no ERC-1271 or owner rotation; no verified source on Sourcify/Etherscan/Routescan; kept candidate on whose funds it holds."
+  claims: "80bb47cf1a19ccb4fcfaae7d0ad2dac2a30985537fc79589065e6920104052d7"
 related: []
 primitive: ecrecover
 checks:
@@ -212,13 +218,15 @@ The runtime code is 2,418 bytes and not a proxy. Function 0x98ad68a7 requires ms
 - Ruled out: an upgrade, owner setter or ERC-1271 path; the code family has 5 addresses running this runtime code at the block.
 - Blockscout gap: during verification the explorer returned HTTP 500; Sourcify and Routescan returned no source. This card rests on bytecode.
 
+- Verified source checked on Sourcify, Etherscan and Routescan (2026-12-25 and 2026-12-26): none found, so contract.code stays decompiled. On-chain transfers: 3,512 in from 3,070 senders (5,220.13 ETH), 1,992 out to 1,419 recipients (5,220.07 ETH).
+
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-20: read the decompiled code and filed as candidate from task #3905.
+- 2026-12-20: #3946: re-read decompiled paths; a wallet's own owner set, re-patterned from PQ-15 to PQ-17.
+- 2026-12-26: #4589: no verified source on Sourcify, Etherscan or Routescan (stays decompiled); kept candidate in findings/ on whose funds it holds.
 
 ### Questions
 
-- Blockscout returned HTTP 500 during verification, so its source could not be checked; is verified source available elsewhere? Whose funds does the vault hold?
-- 2026-12-20: #3946 (another family than the finder's): re-read the decompiled paths; a wallet's own owner set,
-  not a signature others relied on, so re-patterned from PQ-15 (CRITICAL) to the PQ-17 notice.
+- Whose funds does the vault hold? On-chain transfer history shows 3,512 incoming transfers from 3,070 senders (5,220.13 ETH) and 1,992 outgoing transfers to 1,419 recipients (5,220.07 ETH) submitted by executor 0x022622af..., typical of a service hot wallet, but without verified source or labels it does not prove whether the remaining 0.063 ETH belongs to users or the operator.
