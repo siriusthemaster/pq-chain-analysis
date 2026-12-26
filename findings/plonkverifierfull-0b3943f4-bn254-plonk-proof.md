@@ -3,9 +3,8 @@ id: plonkverifierfull-0b3943f4-bn254-plonk-proof
 format: 2
 title: Linea's rollup finalizes state on proofs a quantum computer could forge
 status: confirmed
-severity: LOW
-justification: A forged proof could release bridged ETH and tokens; a 5-of-9 Safe can switch the verifiers by a
-  setting.
+severity: MEDIUM
+justification: "A forged proof releases bridged ETH and tokens; the Safe can switch verifiers, but no post-quantum one exists to name."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -26,8 +25,7 @@ value:
 activity:
   txs_90d: 12
 impact: funds-loss
-action: Replace or unset the verifier of every proof type that is set (0 and 1), with setVerifierAddress through
-  the timelock.
+action: "Build a verifier with post-quantum security and set it for proof types 0 and 1; until then, only unsetting both stops a forger."
 evidence_level: source
 checks:
 - id: rmod
@@ -636,6 +634,14 @@ checks:
   says: APE held by the TokenBridge, in raw token units
   for:
   - notes
+- id: setting-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/f804ff9add0552adf6bf62fb62e7c2a21a69f3f5/study-low/README.md'
+  says: the record of the fork run of this setting, with its scripts and output
+  for:
+  - justification
+  - action
+  - evidence-2
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -681,6 +687,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifiers(0) is this address at the block; roots it accepts pay LineaRollup ETH and TokenBridge tokens; repo valuer sums both to 45,801,180 USD, matching value.usd"
   claims: "89a3a1c8d6b5d1da79e7e237e76685bdcd27087958828ad038d971d0454f7e93"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show Linea finalizeBlocks calls this BN254 PLONK verifier (setup points fixed in code), roots then release ETH and bridge tokens; a Safe can only unset it; no other card covers it."
+  claims: "a635237152ece45f241cbfbdcaffa6e008ba0c9298fb49d06d1e7b87f724e51e"
 related: []
 ---
 
@@ -691,7 +703,7 @@ Linea's rollup records L2 state and withdrawal roots once this contract accepts 
 ## Evidence
 
 - [Verify](https://etherscan.io/address/0x0b3943f4b1397c7a9f268d8b84f127a78c66414c#code) ends in a pairing check against setup points fixed in its code, on the BN254 curve.
-- LineaRollup uses it for proof type 0, the type of its [latest finalization](https://etherscan.io/tx/0xb7f185e250324aa3e89e4e0e7f85e1454cb16414d768a66002ba45e32a92e3ce); a 5-of-9 [Safe](https://etherscan.io/address/0x892bb7eed71efb060ab90140e7825d8127991dd3) sets verifiers through a timelock with no delay.
+- It checked the [latest finalization](https://etherscan.io/tx/0xb7f185e250324aa3e89e4e0e7f85e1454cb16414d768a66002ba45e32a92e3ce). A 5-of-9 [Safe](https://etherscan.io/address/0x892bb7eed71efb060ab90140e7825d8127991dd3) can unset it; in a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f804ff9add0552adf6bf62fb62e7c2a21a69f3f5/study-low/README.md), a second verifier then took the same forgery.
 - Forged roots release ETH, capped at 10,000 a day, and the [token bridge](https://etherscan.io/address/0x051f1d88f0af5763fb888ec4378b4d8b29ea3319)'s tokens, with no cap: 6.92M USDT, 674 wstETH, 28.97 WBTC.
 
 ## Reviewer notes
@@ -703,12 +715,11 @@ LineaRollup (proxy 0xd19d4b5d, implementation 0x052b73d9) finalizeBlocks (LineaR
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an unused implementation or retired copy: verifiers(0) on LineaRollup is this address at the block, and the latest finalizeBlocks before it (tx 0xb7f185e2, block 26,438,921, calldata proof type 0) used it.
+- Ruled out: a retired copy: verifiers(0) on LineaRollup is this address at the block, and the latest finalizeBlocks before it (tx 0xb7f185e2, block 26,438,921, calldata proof type 0) used it.
 - Ruled out: an EIP-8151 effect: the code calls only SHA-256, modexp and the BN254 precompiles (lines 166-171, 478, 865, 914); it recovers no signer.
-- Ruled out: a fault usable today: none found; forging needs the setup trapdoor, which takes a quantum computer.
 - Ruled out: a second way to finalize: stateRootHashes and the L2 message roots are written only by _finalizeBlocks (called from finalizeBlocks) and by initialization; a proxy upgrade of LineaRollup is outside this card.
-- Ruled out: rating: old MEDIUM rated LOW here, because the fix is one setting changed by one multisig (team multisig changing a setting is LOW).
-- Ruled out: fixing type 0 alone: proof type 1 is set to a second PlonkVerifierFull (0x1d930e3f…) with the same G2 setup point, and the operator picks the type.
+- Rated MEDIUM: no post-quantum check to switch to. With both types unset, no honest state finalizes either.
+- Fork run at block 26,700,000: type 1 (0x1d930e3f, same G2 point) took the forgery after type 0 was unset; both unset, none passed. A root recorded before still paid.
 - Ruled out: a total cap: the daily limit counts only a claim's ETH; token claims through the TokenBridge are not limited, and ETH beyond the rollup's balance is paid as LST from 11,813 ETH staked through the YieldManager.
 
 - Escrow: LineaRollup's ETH, TokenBridge's 17 priced tokens (also on type 1's and the PQ-8 card).
@@ -718,3 +729,4 @@ LineaRollup (proxy 0xd19d4b5d, implementation 0x052b73d9) finalizeBlocks (LineaR
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at its bridge escrow (was 0, held).
+- 2026-12-26: LOW to MEDIUM (step 3): unsetting it leaves a second forgeable verifier, and unsetting both stops honest withdrawals. No post-quantum verifier exists to switch to (the owner's reason of 2026-12-26).

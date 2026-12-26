@@ -3,9 +3,8 @@ id: sp1verifier-0459d576-bn254-plonk-proof
 format: 2
 title: Quantum attacker could forge AggLayer proofs this SP1 verifier accepts
 status: confirmed
-severity: LOW
-justification: Polygon's freeze Safe can close both routes alone, a newer route exists, and Lido's sanity checker
-  reads no Lido report.
+severity: MEDIUM
+justification: "A forged proof empties Polygon's bridge; freezing both routes leaves a third, to a verifier that can be forged too."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -25,8 +24,7 @@ value:
   basis: escrow
 activity: {}
 impact: funds-loss
-action: From Polygon's freeze Safe, freeze routes 0x00000004 and 0x00000008 and mark rollup type 11 obsolete; route
-  0x0000000e serves v6.1.0.
+action: "Build an SP1 verifier with post-quantum security, add its route, and freeze the routes to this one and to v6.1.0."
 evidence_level: executed
 checks:
 - id: code
@@ -444,6 +442,14 @@ checks:
   reverts: true
   says: "with the real verifier the same settlement is refused"
   for: [notes]
+- id: setting-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/f804ff9add0552adf6bf62fb62e7c2a21a69f3f5/study-low/README.md'
+  says: the record of the fork run of this setting, with its scripts and output
+  for:
+  - justification
+  - action
+  - evidence-2
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -487,7 +493,14 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: With any proof accepted here, Polygon's route 8 settles a false exit root and the bridge pays its ETH, USDC, USDT and WBTC; with the real verifier it is refused."
   claims: "b9b93f0f49b017c75d3caa0043b424f8637493d2ac0d70bd2451ac84f6c8ae82"
-related: []
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show gateway routes 4 and 8 and Lido route to this SP1 BN254 PLONK verifier (fixed setup), a forged proof settles a false exit root; freeze leaves route 0xe; no duplicate."
+  claims: "5ea0fabad90e7d266b193701f128dcfeaffd50a71a28f188714d9ce338ddd03f"
+related:
+- sp1verifier-c3c6ddda-sp1-verifier
 ---
 
 ## What happens
@@ -497,7 +510,7 @@ This SP1 v5.0.0 verifier accepts any proof passing a BN254 pairing check on a fi
 ## Evidence
 
 - [verifyProof](https://etherscan.io/address/0x0459d576a6223feea177fb3df53c9c77bf84c459#code) passes the proof to a PLONK check ending in the BN254 pairing precompile, with setup points fixed in code.
-- [AgglayerGateway](https://etherscan.io/address/0x046bb8bb98db4cecbb2929542686b74b516274b3#readProxyContract) routes proof types 0x00000004 and 0x00000008 here, unfrozen; 0x0000000e goes to v6.1.0.
+- [AgglayerGateway](https://etherscan.io/address/0x046bb8bb98db4cecbb2929542686b74b516274b3#readProxyContract) sends proof types 0x00000004 and 0x00000008 here. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f804ff9add0552adf6bf62fb62e7c2a21a69f3f5/study-low/README.md), with both frozen, type 0x0000000e took the same forgery.
 - [Lido's report contract](https://etherscan.io/address/0x135d38482397c2e1050213f7f9290cdd9ad956bd#code) records reports this verifier accepts; Lido's sanity checker has no second-opinion oracle set.
 
 ## Reviewer notes
@@ -515,7 +528,7 @@ verifyProof (SP1VerifierPlonk.sol 41-60) checks the 0xd4e8ecd2 prefix and calls 
 - Ruled out: a permissionless submission: the manager calls the gateway only from verifyPessimisticTrustedAggregator (tagg), so a forger also needs that role's key.
 - Ruled out: the v6.1.0 verifier behind route 0x0e is also BN254 PLONK: another row.
 - Ruled out: Lido's report contract as a MEDIUM path: a forged report reaches no Lido check at the block (sc-oracle); once set, it could only confirm or block a balance drop the main oracle reported (sc-use, sc-ask), and its pivot-role holder can repoint it (lido-pivotfn, lido-pivotrole).
-- Ruled out: MEDIUM (earlier rating): one known operator, the freeze Safe, closes both Polygon routes and an alternative route exists; the Lido path takes nothing: LOW, also under R1/R2 (the owner, 2026-12-25), since freezing these routes strands nothing while 0x0e is open.
+- Rated MEDIUM: Polygon's freeze Safe can close both routes, but 0x0e goes to v6.1.0 (0xc3c6ddda), a BN254 PLONK verifier too. Run at block 26,699,969: both frozen, 0x0e passed. The Lido path takes nothing.
 - Value: the bridge's ETH and priced tokens, as on its own card (0x2a3dd3eb): don't add them up. No cap or delay applies.
 
 ### History
@@ -524,3 +537,4 @@ verifyProof (SP1VerifierPlonk.sol 41-60) checks the 0xd4e8ecd2 prefix and calls 
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: valued at what a forged proof or signature releases, as escrow (was 0, held), for #5321; the release simulated. LOW kept under R1/R2.
+- 2026-12-26: LOW to MEDIUM (step 3): the third route leads to another forgeable verifier. No post-quantum verifier exists to switch to (the owner's reason of 2026-12-26).

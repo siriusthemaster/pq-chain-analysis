@@ -3,8 +3,8 @@ id: contract-749fc77a-scroll-plonk-verifier-bn254
 format: 2
 title: Scroll version 9 bundle proofs rest on a forgeable BN254 verifier
 status: candidate
-severity: LOW
-justification: One Scroll Safe, via a zero-delay timelock, can register a new version 9 verifier or pause ScrollChain.
+severity: MEDIUM
+justification: "A forged proof takes about $26 million; rejecting version 9 leaves version 10, forgeable too."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -24,8 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Have the Scroll Safe register a non-BN254 verifier, or one that rejects every proof, for version 9 through
-  updateVerifier.
+action: "Build a verifier with post-quantum security and register it for every open version (7 to 10) through updateVerifier."
 evidence_level: executed
 checks:
 - id: sc-ver
@@ -525,6 +524,14 @@ checks:
   is: [0, '0xb15417122fb6e853d84e498517268d33d7301e74']
   says: The rollup verifier's latest verifier for batch version 10.
   for: [notes]
+- id: setting-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/f804ff9add0552adf6bf62fb62e7c2a21a69f3f5/study-low/README.md'
+  says: the record of the fork run of this setting, with its scripts and output
+  for:
+  - justification
+  - action
+  - evidence-2
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -582,7 +589,15 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Version 9 still resolves to a wrapper on this verifier; with a false root stored the messenger pays its 9,534.06 ETH and a gateway its USDT, and against the real roots neither pays."
   claims: "920e0a8be7ebdcfe31948392b0af8d0f1e04ab68e2b6d2731627e0ab24fb5b97"
-related: []
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show version 9 routes to this BN254 verifier, ScrollChain stores the withdraw root after verifyBundleProof, the messenger/gateways pay against it; no other card covers it."
+  claims: "94349d1e259ef13723c876bf9dcfdf24336de3397589a1d190c6bd84bd1d8ce5"
+related:
+- contract-39854df3-scroll-plonk-verifier-bn254
+- openvmhalo2verifier-0d2a59fd-plonk-verifier-bn254
 ---
 
 ## What happens
@@ -592,7 +607,7 @@ ScrollChain checks version 9 bundle proofs with this contract, and a new batch m
 ## Evidence
 
 - [MultipleVersionRollupVerifier](https://etherscan.io/address/0x4cea3e866e7c57fd75cb0ca3e9f5f1151d4ead3f#code) routes version 9 to a wrapper whose plonkVerifier is this contract.
-- [ScrollChain](https://etherscan.io/address/0x0a20703878e68e587c59204cc0ea86098b8c3ba7#code) accepts any batch version from 7 up and finalizes after the bundle proof passes.
+- [ScrollChain](https://etherscan.io/address/0x0a20703878e68e587c59204cc0ea86098b8c3ba7#code) accepts any batch version from 7 up. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f804ff9add0552adf6bf62fb62e7c2a21a69f3f5/study-low/README.md), after Scroll's Safe made versions 7 to 9 reject every proof, version 10 took the same forgery.
 - [The code](https://etherscan.io/address/0x749fc77a1a131632a8b88e8703e489557660c75e#code) calls the BN254 multiplication and pairing precompiles.
 
 ## Reviewer notes
@@ -608,10 +623,12 @@ ScrollChain (proxy 0xa13baf47, implementation 0x0a207038) has an immutable verif
 - Ruled out: Other timelock proposers may exist: the role is not enumerable, and only the Scroll Safes named in public lists were tested.
 - Ruled out: Existing candidate card contract-749fc77a-plonk-verifier-bn254 covers this address.
 - Value: the messenger's ETH and the priced tokens of Scroll's gateways, the same money as on the version 10 verifier's card (0x0d2a59fd): don't add them up. No delay or cap follows once a bundle is final.
-- Rating, R1/R2 (the owner, 2026-12-25): LOW kept. One Scroll Safe can register a verifier that rejects version 9; version 10 keeps finalizing, so nothing is stranded. The version 10 verifier is also BN254 and has its own card.
+- Fork run at block 26,700,000: before the setting, version 9 released all of the messenger's ETH and the USDT gateway's balance. After it, version 10 released the same.
+- The sibling contract-39854df3 counts the same $25,850,916: don't add them up.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-25: valued at what a forged proof or signature releases, as escrow (was 0, held), for #5321; the payout against a false root simulated. LOW kept under R1/R2.
+- 2026-12-26: LOW to MEDIUM (step 3): the setting leaves version 10, which accept the same forgery. No post-quantum verifier exists to switch to (the owner's reason of 2026-12-26).
