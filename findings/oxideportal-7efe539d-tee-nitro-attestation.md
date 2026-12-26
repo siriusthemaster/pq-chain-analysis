@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26598000: withdrawals need a signature by a TEE key admitted through an AWS Nitro attestation checked with P-384 ECDSA against a pinned root; registerTee is permissionless once the PCR0 is approved; trust root immutable, no owner: PQ-32, MEDIUM like the carded sibling."
   claims: "dfb51adb8e13672e807f682db62250bdf7f670c96b026ac4f9307e118629a66e"
+- who: "siriusthemaster:reader-5492, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 25 checks re-ran ok at block 26598000: OxidePortal pays out only on admitted TEE keys from P-384 Nitro attestation, verifiers immutable, refunds need a key too. Owner 0x8c5ee3f9 can only approve PCR0 and initialize."
+  claims: "e86ec9531f58a4fc2d1b6b15c23ea419cda00c9d726606d18a586e952704f5dd"
 related: []
 ---
 
