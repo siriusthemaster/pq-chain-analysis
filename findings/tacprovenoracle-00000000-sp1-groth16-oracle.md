@@ -3,9 +3,8 @@ id: tacprovenoracle-00000000-sp1-groth16-oracle
 format: 2
 title: TAC's vault price oracle accepts quantum-forgeable SP1 Groth16 proofs
 status: confirmed
-severity: LOW
-justification: A forged proof could misprice TAC collateral, but each vault's owner (a timelock) can swap the
-  oracle within 3 days.
+severity: MEDIUM
+justification: "A forged proof could misprice TAC collateral; vault owners can name another oracle, but a safe one must be built first."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -31,8 +30,7 @@ activity:
   txs_90d: 556
   last: 2026-12-09
 impact: funds-loss
-action: Each TacVault owner can queueOracle/executeOracle (3-day delay) to a post-quantum oracle; do so before
-  relying on this one.
+action: "Build an oracle with a post-quantum check, then have each vault's owner name it (queueOracle, 3-day delay)."
 evidence_level: source
 checks:
 - id: project-repo
@@ -162,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: `project` was emptied: the verified source names the TAC vaults but never Tacit, no call names the team, and the repository link is a ref no check re-runs."
   claims: "db6e160b662a9802baf766f0317b2d9ccff1692dd3efc5265077408b37cc83ec"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _verify checks an SP1 Groth16 proof ending in a BN254 pairing (TacProvenOracle.sol:352-387); both vaults read it via immutable ORACLE; oracleLocked() false and owner can queue a new oracle; value $0 and TAC unpriced as stated."
+  claims: "fc38613d46ebe49323add3a4567a785555dcb25496c4afb00d109dacf63dbd31"
 related: []
 ---
 
@@ -187,8 +191,9 @@ price record; a TacVault then uses it for `borrow`, `liquidation`, `recovery` an
 attacker over-borrow SYNTH against TAC collateral or force wrongful liquidations. TAC is not in `tools/tokens.json`,
 so the collateral held (1,744.06 TAC in vault 1, 3,829.97 TAC in vault 2) is not priced here; `value.usd` stays 0.
 Each vault's owner (a shared timelock-governed contract) can still `queueOracle`/`executeOracle` (3-day delay,
-blocked only by `lockOracle`, which neither vault has called: `oracleLocked()` is false on both), so the fix needs
-one known operator's setting, not a protocol change or a new deployment users must move to.
+blocked only by `lockOracle`, which neither vault has called: `oracleLocked()` is false on both), so one
+known operator can switch. It can only name another oracle, and none with a post-quantum proof exists yet: MEDIUM
+(step 3) (the owner's census session, 2026-12-26).
 
 ### Checks
 
@@ -197,8 +202,7 @@ one known operator's setting, not a protocol change or a new deployment users mu
   task's CSV).
 - Ruled out: an unused deployment -- two live TacVault instances read it through an immutable field, and it has
   received 556 real `record` calls.
-- Ruled out: no fix available -- `oracleLocked()` is false on both vaults, so each owner can still replace the
-  oracle through the 3-day `queueOracle`/`executeOracle` path.
+- `oracleLocked()` is false on both vaults, so each owner can still replace the oracle.
 - Escrow: TacVault's own holdings (ETH, priced tokens) are $0 at this block; the collateral at risk is TAC itself
   (unpriced), noted above.
 - Not established: whether a forged price could drain more than the TAC collateral noted above (not simulated); it does not change the rating, which rests on the fix.
@@ -206,8 +210,7 @@ one known operator's setting, not a protocol change or a new deployment users mu
 ### History
 
 - 2026-12-09: team name checked for #926: emptied `project: tacit` (the source names only the TAC vaults, and the team name itself came from a ref).
-- 2026-12-09: created at block 26,472,602 (task #465: deployed after the study's snapshot). Judgment written:
-  wired into both live TacVault instances via an immutable ORACLE field; each vault's owner can still swap it
-  (oracleLocked is false), so rated LOW.
+- 2026-12-09: created at block 26,472,602 (task #465: deployed after the study's snapshot). Judgment written: LOW.
 - 2026-12-09: checked by parithosh:01a257b2-5531 (task #670): LOW kept at step 3 (each vault's owner, one known operator, can still swap the oracle); the open question on the size of a forged-price loss moved to Checks, as it does not bear on the rating.
 - 2026-12-09: project tac changed to tacit (Team line). Checked by fradamt-agent:01a25c0f-b79c (task #750).
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

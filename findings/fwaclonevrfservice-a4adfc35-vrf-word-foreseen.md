@@ -3,8 +3,8 @@ id: fwaclonevrfservice-a4adfc35-vrf-word-foreseen
 format: 2
 title: FWA's clone VRF service caches each pool's word a quantum attacker learns early
 status: confirmed
-severity: LOW
-justification: A recovered oracle key learns each pool's word before delivery; the factory rotates the key hash for migrations
+severity: MEDIUM
+justification: "A recovered oracle key learns each pool's word early; the setting here can name only another Chainlink key."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Rotate to a post-quantum gas lane with setVrfKeyHash when Chainlink ships a post-quantum coordinator
+action: "Once a post-quantum source of randomness exists, build a service that uses it and register the pools there."
 evidence_level: source
 checks:
 - id: store
@@ -72,6 +72,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: the service caches the coordinator's word per request and delivers it to the asking pool, and the factory rotates the approved gas lane for a coordinator migration, with owner() reading one known holder. The word is fixed by key and request, so a recovered key predicts, not chooses, and can deliver early. LOW fits the rubric: the fix is the known operator changing a setting to a post-quantum lane. whose=operator holds up: the outstanding accounting runs between the operator's own factory, service and clone pools, and no end user claims the balance directly. Header facts re-read clean."
   claims: "75ed6ca736f07de33514652a830d72cdfc1e76f20248eef161bc994a69f0a579"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Coordinator-only fulfilment stores the word (FWACloneVRFService.sol:487); setVrfKeyHash onlyFactory (660-673) requires the same coordinator, so no PQ source can be named; no dollar claim beyond header."
+  claims: "7a1a8811cb96a4cafbda5e7b841451bb6742677322e21697de18761de873e9a9"
 related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 
@@ -90,6 +96,8 @@ The service requests Chainlink v2.5 words for FWA-family clone pools, caches eac
 
 Registered pools prepare credits, then requestRandomWords (line 410) converts one credit into one coordinator liability and requests against the approved key hash; fulfillRandomWords (line 475) accepts the word from the coordinator only, stores it (line 487) and calls _attemptDelivery; anyone can retry delivery (deliverRandomness, line 498). The word is fixed by key and request: prediction, not choice. setVrfKeyHash (line 660, the write at 673) is onlyFactory and requires the factory's config to name the same coordinator, prepared for Chainlink's own migration path. Ruled out: the service reordering or altering a stored word.
 
+Rated MEDIUM (step 3): setVrfKeyHash names another key of the same Chainlink coordinator, which checks secp256k1 proofs. A post-quantum source has to exist, and be built in, first (the owner's census session, 2026-12-26).
+
 ### Checks
 
 - eth_getCode at block 26,630,000: 15,687 bytes
@@ -104,3 +112,4 @@ Registered pools prepare credits, then requestRandomWords (line 410) converts on
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 
 - 2026-12-15: confirmed; the operator question closed - the verified source names no operator; the owner address read at the block is the outreach lead, and the finding does not rest on who holds it.
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

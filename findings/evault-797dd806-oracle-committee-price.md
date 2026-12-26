@@ -3,8 +3,8 @@ id: evault-797dd806-oracle-committee-price
 format: 2
 title: "Euler's eUSDC-2 vault lends on oracle reports a quantum computer could forge"
 status: confirmed
-severity: LOW
-justification: "A forged ETH price lets a borrower take the vault's USDC; the vault's governor Safe can switch adapters."
+severity: MEDIUM
+justification: "A forged ETH price lets a borrower take the vault's USDC; the Safe can switch feeds, but no post-quantum one exists yet."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the vault's price router at an ETH / USD feed verified with post-quantum signatures once one exists."
+action: "Build or find an ETH / USD feed with post-quantum signatures, then name it in the vault's price router."
 evidence_level: source
 checks:
 - id: borrow-cash
@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26600000: vault oracle router 0x83b3b768 -> Chainlink adapter -> OCR2 aggregator with f+1 ecrecover signatures; router governor Safe 0x060db084 (v1.4.1, threshold 1)."
   claims: "ce78cad971efac66eb86ebb1296ae0790f943e9497e2e18316230d37d3e8040c"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show eUSDC-2 pays borrows from cash after checkLiquidity, valuing eWETH-2 collateral via the router's ETH/USD OCR feed (ECDSA f+1); sibling vault cards are other addresses."
+  claims: "f39fe229a875d18bd7e1394c2a423b2e2fbb588edae201eca0f8f1591e4ec8d1"
 related: []
 ---
 
@@ -238,7 +244,7 @@ borrow (Borrowing.sol line 65) pays from the vault's cash (lines 71, 75); the EV
 ### Checks
 
 - Value basis held: what the vault holds at block 26,600,000, priced by the scaffold; its idle cash is 540,479 USDC (check v-cash). The vault shares router 0x83b3b768 and governor with Euler's other Prime vaults (eUSDC-2, eWETH-2, ewstETH-2, eUSDT-2), each filed on its own.
-- Who can fix it: the router's governor, the Safe 0x060db084 with a threshold of 1 and two owners, sets the adapter for any pair with govSetConfig (line 56), and is also the vault's governor. Rated LOW as one known operator changing a setting; the fix needs an ETH / USD feed whose reports carry post-quantum signatures, which does not exist yet. Chainlink's proxy owner 0x21f73d42 can also point ETH / USD at another aggregator.
+- Who can fix it: the router's governor, the Safe 0x060db084 with a threshold of 1 and two owners, sets the adapter for any pair with govSetConfig (line 56), and is also the vault's governor. Rated MEDIUM (step 3): that setting can only name another price feed, and none whose reports carry post-quantum signatures exists yet (the owner's census session, 2026-12-26). Chainlink's proxy owner 0x21f73d42 can also point ETH / USD at another aggregator.
 - Upgrades: the vault is a beacon proxy of the factory 0x29a56a1b, whose upgradeAdmin, the FactoryGovernor 0x2f13256e, sets the implementation (line 154).
 - Only the ETH / USD path was followed; other collateral adapters of this vault were not read.
 - eth_getCode at block 26,600,000: 366 bytes
@@ -252,3 +258,4 @@ borrow (Borrowing.sol line 65) pays from the vault's cash (lines 71, 75); the EV
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed LOW (a governor Safe changes a setting).
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

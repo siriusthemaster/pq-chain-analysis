@@ -3,8 +3,8 @@ id: suprasvaluefeedverifier-658408aa-dora-committee-bls
 format: 2
 title: Supra price reports pass on a BLS committee key a quantum computer can recover
 status: confirmed
-severity: LOW
-justification: False reports can pass; one owner can replace the verifier in both the pull and storage settings.
+severity: MEDIUM
+justification: "False reports can pass; the owner can upgrade or replace this verifier, but a post-quantum one has to be built first."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Upgrade the verifier, or point both the pull and the price store at a post-quantum replacement.
+action: "Build a post-quantum verifier, then name it in both the pull and the price store, or upgrade this one."
 evidence_level: source
 primitive: bn254
 checks:
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OpenAI (GPT): The pull and push paths use BN254 BLS and one owner can replace the verifier in both the pull and price store settings."
   claims: "9f71c5c9c66863ec28efac5474f7934a1794f33cde0039c47cc6d42f02cbcffe"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: requireHashVerified_V2 pairs against the stored committee key (SupraSValueFeedVerifier.sol:323-341, BLS.sol:50, precompile 8); push path processCluster writes the same storage; owner can upgrade or repoint; no dollar figure."
+  claims: "e61204dd7bfb0611a0d6b798eef60e2189f0b18e72705bb771dea38ba7828767"
 related: [supraoraclepull-2fa6dbfe-dora-price-proof]
 ---
 
@@ -195,8 +201,9 @@ requireHashVerified_V2 reads the committee public key and uses the BN254 pairing
 each new root, checks its leaves and writes qualifying updates. processCluster is a separate push entry point: it
 authenticates new votes through requireHashVerified_V1 and can write prices to the same storage. A recovered BLS
 secret defeats the corresponding check. The same owner can upgrade the verifier or change the verifier settings in
-both the pull and its storage. Repointing just the pull leaves the push path in place. Rating step 3 stays LOW
-because one operator can change both settings.
+both the pull and its storage. Repointing just the pull leaves the push path in place. Rated MEDIUM (step 3):
+both settings can only name another verifier, and no post-quantum one exists yet
+(the owner's census session, 2026-12-26).
 
 ### Checks
 
@@ -206,3 +213,4 @@ because one operator can change both settings.
 ### History
 
 - 2026-12-09: filed by CPerezz:01a257fe from the curve-precompile census (BN254 users).
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

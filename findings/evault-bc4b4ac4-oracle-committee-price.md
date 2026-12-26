@@ -3,8 +3,8 @@ id: evault-bc4b4ac4-oracle-committee-price
 format: 2
 title: "Euler's ewstETH-2 vault lends on oracle reports a quantum computer could forge"
 status: confirmed
-severity: LOW
-justification: "A forged low ETH price lets a borrower take the vault's wstETH; the vault's governor Safe can switch adapters."
+severity: MEDIUM
+justification: "A forged ETH price lets a borrower take the vault's wstETH; both prices need a post-quantum feed, and none exists yet."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Point the vault's price router at an ETH / USD feed verified with post-quantum signatures once one exists."
+action: "Once an ETH / USD feed with post-quantum signatures exists, name it for ETH and, by a second adapter, for wstETH."
 evidence_level: source
 checks:
 - id: borrow-cash
@@ -210,6 +210,51 @@ checks:
   is: 484628964250082306402
   says: "the vault holds 484.63 wstETH that a borrow can take"
   for: [notes]
+- id: set-eth
+  call: "0x83b3b76873d36a28440cf53371df404c42497136"
+  data: "0x06c570c1000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000000000000000000000000000000000000000000348000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0x060db084bf41872861f175d83f3cb1b5566dfea3"
+  is: "0x"
+  says: "the Safe can name another feed for ETH"
+  for: [justification, action, notes]
+- id: set-wsteth
+  call: "0x83b3b76873d36a28440cf53371df404c42497136"
+  data: "0x06c570c10000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca00000000000000000000000000000000000000000000000000000000000000348000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0x060db084bf41872861f175d83f3cb1b5566dfea3"
+  is: "0x"
+  says: "and another adapter for wstETH"
+  for: [justification, action, notes, evidence-2]
+- id: set-stranger
+  call: "0x83b3b76873d36a28440cf53371df404c42497136"
+  data: "0x06c570c10000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca00000000000000000000000000000000000000000000000000000000000000348000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0xf9e36c03"
+  says: "another account cannot"
+  for: [notes]
+- id: false-price
+  call: "0x060db084bf41872861f175d83f3cb1b5566dfea3"
+  data: "0x00000000"
+  from: "0x1111111111111111111111111111111111111111"
+  is: "0x000000000000000000000000000000000000000000000000000472480512015e"
+  override: {"0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419": {"code": "0x7f00000000000000000000000000000000000000000000000700000000000092166000527f00000000000000000000000000000000000000000000000000000000000186a06020527f000000000000000000000000000000000000000000000000000000006b1aa35e6040527f000000000000000000000000000000000000000000000000000000006b1aa37b6060527f000000000000000000000000000000000000000000000007000000000000921660805260a05ff3"}, "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {"code": "0x7f000000000000000000000000000000000000000000000064a2c92741d4130a7d60005260205ff3"}, "0x060db084bf41872861f175d83f3cb1b5566dfea3": {"code": "0x7fae68676c0000000000000000000000000000000000000000000000000de0b6b36000527fa76400000000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c6020527f935e2ca0000000000000000000000000000000000000000000000000000000006040527f000003480000000000000000000000000000000000000000000000000000000060605260205f60645f7383b3b76873d36a28440cf53371df404c424971365afa5060205ff3"}}
+  says: "with a false ETH price the router quotes one wstETH at $0.001"
+  for: [what, notes]
+- id: false-price-one-setting
+  call: "0x060db084bf41872861f175d83f3cb1b5566dfea3"
+  data: "0x00000000"
+  from: "0x1111111111111111111111111111111111111111"
+  is: "0x000000000000000000000000000000000000000000000000000472480512015e"
+  override: {"0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419": {"code": "0x7f00000000000000000000000000000000000000000000000700000000000092166000527f00000000000000000000000000000000000000000000000000000000000186a06020527f000000000000000000000000000000000000000000000000000000006b1aa35e6040527f000000000000000000000000000000000000000000000000000000006b1aa37b6060527f000000000000000000000000000000000000000000000007000000000000921660805260a05ff3"}, "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {"code": "0x7f000000000000000000000000000000000000000000000064a2c92741d4130a7d60005260205ff3"}, "0x060db084bf41872861f175d83f3cb1b5566dfea3": {"code": "0x7f06c570c1000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9086000527f3c756cc2000000000000000000000000000000000000000000000000000000006020527f00000348000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa6040527faaaaaaaa000000000000000000000000000000000000000000000000000000006060525f5f60645f5f7383b3b76873d36a28440cf53371df404c424971365af16100b8573d5f5f3e3d5ffd5b7fae68676c0000000000000000000000000000000000000000000000000de0b6b36000527fa76400000000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c6020527f935e2ca0000000000000000000000000000000000000000000000000000000006040527f000003480000000000000000000000000000000000000000000000000000000060605260205f60645f7383b3b76873d36a28440cf53371df404c424971365afa5060205ff3"}}
+  says: "with only the ETH feed switched to a test one, it still does"
+  for: [justification, action, evidence-2, notes]
+- id: false-price-both
+  call: "0x060db084bf41872861f175d83f3cb1b5566dfea3"
+  data: "0x00000000"
+  from: "0x1111111111111111111111111111111111111111"
+  is: "0x000000000000000000000000000000000000000000000064a2c92741d4130a7d"
+  override: {"0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419": {"code": "0x7f00000000000000000000000000000000000000000000000700000000000092166000527f00000000000000000000000000000000000000000000000000000000000186a06020527f000000000000000000000000000000000000000000000000000000006b1aa35e6040527f000000000000000000000000000000000000000000000000000000006b1aa37b6060527f000000000000000000000000000000000000000000000007000000000000921660805260a05ff3"}, "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {"code": "0x7f000000000000000000000000000000000000000000000064a2c92741d4130a7d60005260205ff3"}, "0x060db084bf41872861f175d83f3cb1b5566dfea3": {"code": "0x7f06c570c1000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9086000527f3c756cc2000000000000000000000000000000000000000000000000000000006020527f00000348000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa6040527faaaaaaaa000000000000000000000000000000000000000000000000000000006060525f5f60645f5f7383b3b76873d36a28440cf53371df404c424971365af16100b8573d5f5f3e3d5ffd5b7f06c570c10000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c6000527f935e2ca0000000000000000000000000000000000000000000000000000000006020527f00000348000000000000000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa6040527faaaaaaaa000000000000000000000000000000000000000000000000000000006060525f5f60645f5f7383b3b76873d36a28440cf53371df404c424971365af1610171573d5f5f3e3d5ffd5b7fae68676c0000000000000000000000000000000000000000000000000de0b6b36000527fa76400000000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c6020527f935e2ca0000000000000000000000000000000000000000000000000000000006040527f000003480000000000000000000000000000000000000000000000000000000060605260205f60645f7383b3b76873d36a28440cf53371df404c424971365afa5060205ff3"}}
+  says: "with the wstETH adapter switched too, it quotes the real $1,856.40"
+  for: [justification, action, evidence-2, notes]
 sources:
 - who: "skylenet:T-01a26128-f84c-70d0-8530-c8ed1bfbbfd8"
   date: 2026-12-10
@@ -222,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: debt valued via router getQuotes (LiquidityUtils.sol:92) whose wstETH/USD cross leg reads Chainlink ETH/USD, f+1 ecrecover sigs (OCR2Aggregator.sol:665,677); node re-read matches"
   claims: "ec6eefccb772824717f85d137fd4285627dd253bc0a33fb85c3f62312d94c30f"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show ewstETH-2 values debt via the ETH/USD feed twice (cross adapter); the $0.001 and $1,856.40 quotes match the router's own oracle at the block; sibling cards are other addresses."
+  claims: "df209da79053a86aa291bbbeda2d24af04258741fe4f59f0f400ccb5509f9181"
 related: []
 ---
 
@@ -232,7 +283,7 @@ Euler's ewstETH-2 vault lends wstETH, whose debt its price router values at Chai
 ## Evidence
 
 - [checkLiquidity](https://etherscan.io/address/0x8ff1c814719096b61abf00bb46ead0c9a529dd7d#code) values a borrower's debt through the vault's price router and lets a borrow through when collateral exceeds it; a borrow is paid from cash.
-- The [price router](https://etherscan.io/address/0x83b3b76873d36a28440cf53371df404c42497136#code) quotes ETH from the [ETH / USD aggregator](https://etherscan.io/address/0x7d4e742018fb52e48b08be73d041c18b21de6fb5#code), which needs f + 1 node signatures checked with ECDSA.
+- The [price router](https://etherscan.io/address/0x83b3b76873d36a28440cf53371df404c42497136#code) quotes ETH from the [ETH / USD aggregator](https://etherscan.io/address/0x7d4e742018fb52e48b08be73d041c18b21de6fb5#code), which needs f + 1 ECDSA signatures. It prices wstETH by a second setting, with the same feed inside.
 
 ## Reviewer notes
 
@@ -243,12 +294,10 @@ borrow (Borrowing.sol line 65) pays from the vault's cash (lines 71, 75); the EV
 ### Checks
 
 - Value basis held: what the vault holds at block 26,600,000, priced by the scaffold; its idle cash is 484.63 wstETH (check v-cash). The vault shares router 0x83b3b768 and governor with Euler's other Prime vaults (eUSDC-2, eWETH-2, ewstETH-2, eUSDT-2), each filed on its own.
-- Who can fix it: the router's governor, the Safe 0x060db084 with a threshold of 1 and two owners, sets the adapter for any pair with govSetConfig (line 56), and is also the vault's governor. Rated LOW as one known operator changing a setting; the fix needs an ETH / USD feed whose reports carry post-quantum signatures, which does not exist yet. Chainlink's proxy owner 0x21f73d42 can also point ETH / USD at another aggregator.
+- Who can fix it: the router's governor, the Safe 0x060db084 with a threshold of 1 and two owners, sets the adapter for any pair with govSetConfig (line 56), and is also the vault's governor. Rated MEDIUM (step 3): that setting can only name another price feed, and none whose reports carry post-quantum signatures exists yet (the owner's census session, 2026-12-26). Two settings are involved: the ETH / USD pair, and the wstETH / USD pair, whose cross adapter 0x6fa8e731 keeps its own ETH / USD leg. Simulated with a false ETH price: with only the first changed, the router still quotes wstETH at $0.001; with both changed, at $1,856.40. Chainlink's proxy owner 0x21f73d42 can also point ETH / USD at another aggregator.
 - Upgrades: the vault is a beacon proxy of the factory 0x29a56a1b, whose upgradeAdmin, the FactoryGovernor 0x2f13256e, sets the implementation (line 154).
 - Only the ETH / USD path was followed; other collateral adapters of this vault were not read.
-- eth_getCode at block 26,600,000: 366 bytes
 - EIP-1967 beacon slot at block 26,600,000: beacon 0x29a56a1b8214d9cf7c5561811750d5cbdb45cc8e, implementation() 0x8ff1c814719096b61abf00bb46ead0c9a529dd7d
-- owner() of the beacon at block 26,600,000: no answer
 - Sourcify/Blockscout for 0xbc4b4ac47582c3e38ce5940b80da65401f4628f1: verified, name BeaconProxy
 - Sourcify/Blockscout for 0x8ff1c814719096b61abf00bb46ead0c9a529dd7d: verified, name EVault
 - value at block 26,600,000: 0.00 ETH + 2 priced tokens = $892,634
@@ -257,3 +306,4 @@ borrow (Borrowing.sol line 65) pays from the vault's cash (lines 71, 75); the EV
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed LOW (a governor Safe changes a setting).
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

@@ -3,8 +3,8 @@ id: planetfallpackopening-f8003f2e-vrf-word-foreseen
 format: 2
 title: Planetfall pack openings use a Chainlink word a quantum attacker learns early
 status: confirmed
-severity: LOW
-justification: A recovered oracle key learns each pack opening's word before it lands; the owner can change key and subscription
+severity: MEDIUM
+justification: "A recovered oracle key learns each pack opening's word early; the coordinator is fixed, so a new contract is needed."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Point setKeyHash and setSubscriptionId at a post-quantum VRF when one exists
+action: "Build a new opening contract on a post-quantum source of randomness; the coordinator here is fixed."
 evidence_level: source
 checks:
 - id: pin
@@ -81,6 +81,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: the v2 coordinator is fixed at construction, each opening's word is stored and seeds the off-chain pack distribution, the owner can change the proving key and subscription by settings, and the verified source names the Parallel Planetfall collection it opens packs for. The word is fixed by key and request, so a recovered key learns each opening's result before it lands. LOW fits the rubric: one known operator changes a setting to a post-quantum key. The contract holds nothing at the block, so whose stays empty. Header facts re-read clean."
   claims: "0b3179b10626cd29d09e090d175ae4b1d59ae84e7f2a4ee117bf7b0719f3952e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Coordinator fixed at construction (PlanetfallPackOpening.sol:104); word stored per opening (259); only setKeyHash/setSubscriptionId onlyOwner (379-389), so a new contract is the fix; value $0."
+  claims: "d168d8f6762fe96c4eb85fdc989972724af58bd05f013382df13c06bfa7414f3"
 related: [vrfcoordinatorv2-271682de-vrf-secp256k1]
 ---
 
@@ -100,6 +106,8 @@ PlanetfallPackOpening records a buyer's paid pack opening, requests one Chainlin
 
 pullRandom (line 233) is gated to the owner or a fixed extraRandomPullerAddress and requests one word (line 236); fulfillRandomWords (line 251) refuses to replace an existing word and stores it per packOpeningCount (line 259). The assignment itself runs off chain from the stored word, so the key holder learns pack rarities before the assignment is published; setSubscriptionId (line 379) and setKeyHash (line 389) are onlyOwner. The contract holds nothing at the block: packs are pulled from a separate stock pile (pullFromAddress, line 33). Ruled out: choosing the pack assignment on chain.
 
+Rated MEDIUM (step 3): the owner's settings name only another key and subscription of the same coordinator, which checks secp256k1 proofs. The fix is a new contract (the owner's census session, 2026-12-26).
+
 ### Checks
 
 - eth_getCode at block 26,630,000: 7,291 bytes
@@ -112,3 +120,4 @@ pullRandom (line 233) is gated to the owner or a fixed extraRandomPullerAddress 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

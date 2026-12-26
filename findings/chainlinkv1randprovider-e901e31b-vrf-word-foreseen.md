@@ -3,8 +3,8 @@ id: chainlinkv1randprovider-e901e31b-vrf-word-foreseen
 format: 2
 title: Art Gobblers' reveal seed comes from Chainlink VRF v1 over secp256k1
 status: confirmed
-severity: LOW
-justification: A recovered v1 oracle key foresees gobbler reveals; the Art Gobblers owner can upgrade to another provider
+severity: MEDIUM
+justification: "A recovered v1 key foresees reveals; the Art Gobblers owner can name another provider, but no safe one exists yet."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Use upgradeRandProvider to move reveals to a post-quantum randomness provider
+action: "Build a provider on a post-quantum source of randomness, then name it with upgradeRandProvider."
 evidence_level: source
 checks:
 - id: request
@@ -87,6 +87,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check at the block: the provider pays the v1 coordinator's 2 LINK fee against its fixed key hash, forwards the fulfilled word only to ArtGobblers.acceptRandomSeed, ArtGobblers stores that word as the seed that drives every gobbler reveal's rarity, and the Art Gobblers owner can swap the whole randomness provider. The word is fixed by key and request, so a recovered key foresees reveals, not chooses them. LOW fits the rubric: one known operator changes a setting (upgradeRandProvider) to a post-quantum provider. Header facts re-read clean."
   claims: "831fbfadf9991de6d9c6cd580e31458ec7fe345e47a33e664671720caad1e533"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the provider requests a Chainlink v1 word and forwards it only to ArtGobblers (line 74), which stores it as the reveal seed (line 570); the owner can swap providers."
+  claims: "9e1b668896cd882c57786f2c33e401460879f5ac8f4622b305a15f14453fafab"
 related: [vrfcoordinator-f0d54349-vrf-word-foreseen]
 ---
 
@@ -106,6 +112,8 @@ Art Gobblers asks this provider for its reveal randomness; the provider pays Cha
 
 requestRandomBytes (line 62) reverts unless the caller is the ArtGobblers contract (line 64) and requestRandomness spends the provider's LINK against chainlinkKeyHash (line 67, fixed at construction with the v1 coordinator, line 48); fulfillRandomness (line 71) forwards the word to artGobblers.acceptRandomSeed (line 74), which stores uint64(randomness) as the reveal seed (line 570) and opens reveals. The v1 seed is consumer-supplied but ArtGobblers' request derives it from the provider, so the attacker predicts rather than chooses; upgradeRandProvider (line 579) is the owner's way out, with the reveal state reset if a seed was pending. The 1,212 LINK held at the block is the request-fee float. Ruled out: the provider redirecting the seed anywhere else.
 
+Rated MEDIUM (step 3): upgradeRandProvider can only name another source of randomness, and none with a post-quantum check exists yet (the owner's census session, 2026-12-26).
+
 ### Checks
 
 - eth_getCode at block 26,630,000: 1,536 bytes
@@ -118,3 +126,4 @@ requestRandomBytes (line 62) reverts unless the caller is the ArtGobblers contra
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

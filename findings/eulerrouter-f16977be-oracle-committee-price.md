@@ -3,8 +3,8 @@ id: eulerrouter-f16977be-oracle-committee-price
 format: 2
 title: "Euler's eUSDC-132 price router trusts a report a quantum computer could forge"
 status: confirmed
-severity: LOW
-justification: "A forged USDC / USD report shrinks eUSDC-132's debt value; the router's 3-of-6 Safe can switch the adapter."
+severity: MEDIUM
+justification: "A forged USDC report shrinks eUSDC-132's debt value; its Safe can switch feeds, but no post-quantum one exists yet."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -12,10 +12,10 @@ as_of: 2026-12-10
 block: 26600000
 contract:
   address: "0xf16977be89ed783ceecad338a38771315e355d20"
-  name: "EulerRouter"
+  name:
   project: euler
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xf16977be89ed783ceecad338a38771315e355d20#code
   proxy_of:
   copies: 1
@@ -33,36 +33,43 @@ impact: funds-loss
 action: "Point the router's USDC / USD pair at a feed verified with post-quantum signatures once one exists."
 evidence_level: source
 checks:
+- id: same-code
+  call: "0x1111111111111111111111111111111111111111"
+  data: "0x00000000"
+  override: {"0x1111111111111111111111111111111111111111": {"code": "0x73f16977be89ed783ceecad338a38771315e355d203f7383b3b76873d36a28440cf53371df404c424971363f1460005260206000f3"}}
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the router runs exactly the code of 0x83b3b768, an EulerRouter whose source is verified"
+  for: [what, evidence-1, justification, action, upgradeable, admin, project, notes]
 - id: router-gov-set
-  source: "0xf16977be89ed783ceecad338a38771315e355d20"
+  source: "0x83b3b76873d36a28440cf53371df404c42497136"
   file: "lib/euler-price-oracle/src/EulerRouter.sol"
   line: 56
   has: "function govSetConfig(address base, address quote, address oracle) external onlyEVCAccountOwner onlyGovernor {"
   says: "only the router's governor sets the oracle for a pair"
   for: [justification, action, upgradeable, admin]
 - id: router-getquote
-  source: "0xf16977be89ed783ceecad338a38771315e355d20"
+  source: "0x83b3b76873d36a28440cf53371df404c42497136"
   file: "lib/euler-price-oracle/src/EulerRouter.sol"
   line: 88
   has: "return IPriceOracle(oracle).getQuote(inAmount, base, quote);"
   says: "a quote is answered by the oracle configured for the pair"
   for: [what, evidence-1]
 - id: router-resolve
-  source: "0xf16977be89ed783ceecad338a38771315e355d20"
+  source: "0x83b3b76873d36a28440cf53371df404c42497136"
   file: "lib/euler-price-oracle/src/EulerRouter.sol"
   line: 123
   has: "function resolveOracle(uint256 inAmount, address base, address quote)"
   says: "the router resolves an ERC4626 collateral to its asset before it looks up a pair"
   for: [what, evidence-1, notes]
 - id: project
-  source: "0xf16977be89ed783ceecad338a38771315e355d20"
+  source: "0x83b3b76873d36a28440cf53371df404c42497136"
   file: "lib/euler-price-oracle/src/EulerRouter.sol"
   line: 11
   has: "@author Euler Labs (https://www.eulerlabs.com/)"
   says: "the verified source names Euler Labs"
   for: [project]
 - id: only-governor
-  source: "0xf16977be89ed783ceecad338a38771315e355d20"
+  source: "0x83b3b76873d36a28440cf53371df404c42497136"
   file: "lib/euler-price-oracle/src/lib/Governable.sol"
   line: 33
   has: "modifier onlyGovernor() {"
@@ -196,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: router returns the configured ChainlinkOracle adapter quote (EulerRouter.sol 88); USDC / USD OCR aggregator checks f+1 ecrecover sigs (665, 677); governor Safe can repoint (56)"
   claims: "9a848b1864096c18004daecab9fbf8c1358fc4a672cff65d8f067e38e6d63ca1"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show this same-code router resolves USDC/USD to the Chainlink adapter over the ECDSA-signed OCR feed, with its own governor Safe able to switch feeds; no other card covers this address."
+  claims: "3e18ebd93bc44e80259af9db40045605f98c6ca379ac943b09a152acf052e733"
 related: []
 ---
 
@@ -205,7 +218,7 @@ Euler's price router prices loans for Euler vaults. For eUSDC-132 it prices USDC
 
 ## Evidence
 
-- The [router](https://etherscan.io/address/0xf16977be89ed783ceecad338a38771315e355d20#code) resolves a pair to a configured oracle and calls its getQuote.
+- The [router](https://etherscan.io/address/0xf16977be89ed783ceecad338a38771315e355d20#code) runs the code of [a verified one](https://etherscan.io/address/0x83b3b76873d36a28440cf53371df404c42497136#code): it resolves a pair to a configured oracle and calls its getQuote.
 - For USDC / USD it returns a [ChainlinkOracle adapter](https://etherscan.io/address/0x6213f24332d35519039f2afa7e3bffe105a37d3f#code) over the USDC / USD feed.
 - The feed's [OCR aggregator](https://etherscan.io/address/0x54bcc589d9743e521c64233706fc8cb36d275b07#code) recovers every node signature with ecrecover; a report needs f + 1 keys.
 
@@ -218,13 +231,14 @@ EulerRouter.getQuote (line 84) resolves the pair with resolveOracle (line 123) a
 ### Checks
 
 - What the router holds: $0 at block 26,600,000. It holds no funds; the value at risk is what the vaults that name it lend against a price it returns.
-- Who can fix it: the governor 0xb3cf59a5f12ca319861376c5e63eef4790a42b44 (a Safe with a threshold of 3 and six owners) sets any pair with govSetConfig (line 56). Rated LOW as one known operator changing a setting.
+- Who can fix it: the governor 0xb3cf59a5f12ca319861376c5e63eef4790a42b44 (a Safe with a threshold of 3 and six owners) sets any pair with govSetConfig (line 56). Rated MEDIUM (step 3): that setting can only name another price feed, and none with post-quantum signatures exists yet (the owner's census session, 2026-12-26).
 - The router is not upgradeable; only its configuration changes, so config-only is stated with the govSetConfig and governor checks.
 - eth_getCode at block 26,600,000: 4,597 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no DELEGATECALL opcode and no upgrade selector. owner() and admin() gave no answer.
-- Sourcify for 0xf16977be89ed783ceecad338a38771315e355d20: verified, name EulerRouter. value: 0.00 ETH + 0 priced tokens = $0
+- Source: Etherscan shows only a Similar Match, so the source checks read 0x83b3b768, whose code is the same byte for byte. value: 0.00 ETH + 0 priced tokens = $0
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed LOW (a governor Safe changes a setting).
 - 2026-12-11: checked by casparschwa (Claude): the governor Safe's threshold and owners read; unbacked pair and vault counts dropped; LOW kept.
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).

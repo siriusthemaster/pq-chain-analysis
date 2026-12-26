@@ -303,12 +303,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every stated sentence is read by a check: minter flags, Safe owners/threshold, set-0 executors, ecrecover at Permissions.sol:300, mint call at AtomicMintContract.sol:84, symbol pumpBTC."
   claims: "909e4334d0ef3bd3fe0122c8601645a5cc1f3597ea46b5cb061847e72589435c"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Uncapped onlyMinter mint (PumpToken.sol:12-26), setMinter onlyOwner Safe 2-of-3, minter 0xc9cf7250 mints on ecrecover executor signatures (Permissions.sol:300); 469.69 is a token amount; open questions stated."
+  claims: "31c8256b68a05b9b17b405cb5579b23edb6160fefa416a36a8bf0d8690e8d2fd"
 related: []
 ---
 
 ## What happens
 
-pumpBTC mints for any account its owner has marked as a minter, with no cap and no pause. Five contracts hold the flag. One of them mints on executor signatures checked with ecrecover, which a quantum attacker could forge. The owner Safe can replace a minter with one call.
+pumpBTC mints for any account its owner marks as a minter, with no cap. One of its five minters mints on executor signatures checked with ecrecover, which a quantum attacker could forge. The owner Safe can give the mint to another account; two of that minter's three signers also own the Safe.
 
 ## Evidence
 
@@ -320,7 +326,7 @@ pumpBTC mints for any account its owner has marked as a minter, with no cap and 
 
 ### Mechanism
 
-PumpToken (contracts/PumpToken.sol) is a plain ERC20 with Ownable. `mint` and `burn` (lines 24-30) are `onlyMinter`, which reads `isMinter[_msgSender()]` (lines 12-14); the token verifies no signature. `setMinter` (lines 19-22) is `onlyOwner`. The mint body is one `_mint`: no cap, pause or end flag. The owner is a Safe with threshold 2 and three owners (two accounts with no code, one contract). Five addresses read 1 in the minter mapping at the block, each enabled by a SetMinter log; all five are contracts. One (0xc9cf7250) lists this token (index 193); its executor set at index 0 has three addresses and requires two signatures; signatures are checked with ecrecover (Permissions.sol line 300) and then mint is called (AtomicMintContract.sol line 84). executeMint takes the set index as a parameter (line 68); which set is active was not read. Another (0x3a29cd30) is a Safe with the same three owners as the owner Safe. Rated LOW (exposure rubric, step 3; the lead's ruling on #1838): the owner Safe, one known operator, changes a minter with one setting.
+PumpToken (contracts/PumpToken.sol) is a plain ERC20 with Ownable. `mint` and `burn` (lines 24-30) are `onlyMinter`, which reads `isMinter[_msgSender()]` (lines 12-14); the token verifies no signature. `setMinter` (lines 19-22) is `onlyOwner`. The mint body is one `_mint`: no cap, pause or end flag. The owner is a Safe with threshold 2 and three owners (two accounts with no code, one contract). Five addresses read 1 in the minter mapping at the block, each enabled by a SetMinter log; all five are contracts. One (0xc9cf7250) lists this token (index 193); its executor set at index 0 has three addresses and requires two signatures; signatures are checked with ecrecover (Permissions.sol line 300) and then mint is called (AtomicMintContract.sol line 84). executeMint takes the set index as a parameter (line 68); which set is active was not read. Another (0x3a29cd30) is a Safe with the same three owners as the owner Safe. Rated LOW (exposure rubric, step 3; the lead's ruling on #1838): the owner Safe, one known operator, changes a minter with one setting, and it can name an account, which can move to post-quantum authorisation (the owner's census session, 2026-12-26). Two of the bridge minter's three signers, 0x62fe55a5 and 0x48c2c935, are owners of that 2-of-3 Safe: whoever forges both holds the Safe too, so its keys must move first.
 
 ### Checks
 
@@ -329,10 +335,11 @@ Read at block 26,614,000: the verified source, `owner()`, the Safes' thresholds 
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26614000; judgment written from the verified source and the reads above.
-- 2026-12-12: #2148: found that one minter (0xc9cf7250) mints on executor ecrecover signatures; re-rated MEDIUM to LOW by step 3 (one known operator, a 2-of-3 Safe, replaces a minter with setMinter; ruling on #1838). Five minters found by SetMinter scan (all contracts, one a Safe with the owner Safe's owners). Project emptied (the token name backs no team), dollar value and BTC price sentence dropped, nested Safe owner and no-recent-mint checks added.
+- 2026-12-12: #2148: found that one minter (0xc9cf7250) mints on executor ecrecover signatures; re-rated MEDIUM to LOW by step 3 (#1838).
 - 2026-12-13: #2148: cut to what the checks read after a rejection (unproven): dropped the 2-of-5, staking, upgrade-admin, minimal-proxy and scan-completeness claims; added code checks for each minter and owner and the implementation-slot read.
 - 2026-12-13: #2148: second rejection: the executor claims now name set index 0, and the set index parameter is a check; which set is active is a Question.
 - 2026-12-13: #2148: third rejection: added a symbol() check that returns pumpBTC word for word, for the name in the title, What happens and Evidence.
+- 2026-12-26: the signers the bridge minter shares with the owner Safe named (#5330); LOW kept.
 
 ### Questions
 

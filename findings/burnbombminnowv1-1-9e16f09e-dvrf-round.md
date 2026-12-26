@@ -3,8 +3,8 @@ id: burnbombminnowv1-1-9e16f09e-dvrf-round
 format: 2
 title: BurnBomb picks its winning slot from Supra rounds a quantum computer foresees
 status: confirmed
-severity: LOW
-justification: A recovered Supra key foresees the winning slot; the owner can switch oracles by a setting.
+severity: MEDIUM
+justification: "A recovered Supra key foresees the winning slot; the owner can choose only between Supra and Chainlink, both forgeable."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Switch randomness away from Supra's BN254 key, or to a post-quantum source, before rounds rely on it."
+action: "Build a version on a post-quantum source of randomness; the switch here chooses only between Supra and Chainlink."
 evidence_level: source
 checks:
 - id: callback
@@ -126,6 +126,13 @@ checks:
   has: "if (block.timestamp < r.firstVrfRequestedAt + emergencyRefundDelay) revert EmergencyTooEarly();"
   says: after the emergency delay anyone can move a stuck round to a refund instead of a payout
   for: [justification, notes]
+- id: chainlink-fixed
+  source: "0x9e16f09ef9d1b122d90cca704fdb9415207b2f8c"
+  file: "project/src/BurnBombMinnowV1_1.sol"
+  line: 362
+  has: "IVRFCoordinatorV2Plus public immutable s_vrfCoordinator;"
+  says: "the Chainlink coordinator it could switch to is fixed"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -138,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The phase gate (LifecycleLib 95) and the request that follows it (178) close entry before the word exists; the retry needs 30 minutes and a new word (AdminLib 118), and the owner can switch oracles. LOW holds."
   claims: "fbb10ba8294de5d19c80356f80d0ef5680df8a9c71b85622c3b0faa3882d0f9a"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show supraCallback takes words only from Supra's router (line 1076), a BN254 pairing generator, chainlinkDisabled true, entry closed before the request; no other card covers it."
+  claims: "1257676bf69e8a4c22e163cfd90efc1d558a69596b5dc832b507738de59acdfb"
 related: []
 ---
 
@@ -159,7 +172,9 @@ round's randomness is requested.
 settle (996-1016) requests randomness once entries close; supraCallback (1075-1093) and Chainlink's callback route
 to _processFulfillment (1095), first answer wins, and the word picks the target slot (1160). Supra's round hashes the
 request block, so it is known only once requested. The owner 0x6349...a3cf can enableOracle and disableOracle (1357,
-1377): one operator's setting, LOW. Chainlink's VRF is itself ECVRF on secp256k1. 26 calls from block 25,188,420 to
+1377), which choose between Supra and Chainlink. Chainlink's VRF is itself ECVRF on secp256k1, and its
+coordinator is immutable (line 362), so the fix is a new contract: MEDIUM (step 3)
+(the owner's census session, 2026-12-26). 26 calls from block 25,188,420 to
 25,215,724; none in the 90 days to the block.
 
 ### Checks
@@ -172,3 +187,4 @@ request block, so it is known only once requested. The owner 0x6349...a3cf can e
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh:01a257ba-645f.
 - 2026-12-09: question settled at block 26,588,000: a slot can be taken only while the round is in SEEDING, ACTIVE or FINAL_COUNTDOWN (LifecycleLib.sol 95) and the word is requested after that; a stuck round's retry needs 30 minutes and asks for a new word (AdminLib.sol 118), and past the emergency delay anyone may refund it instead (AdminLib.sol 140).
 - 2026-12-09: confirmed LOW; upgradeable set to config-only (owner-only oracle switches, no proxy).
+- 2026-12-26: LOW to MEDIUM (#5330): a setting that can only name something with no post-quantum version yet is not a fix (the owner's census session, 2026-12-26).
