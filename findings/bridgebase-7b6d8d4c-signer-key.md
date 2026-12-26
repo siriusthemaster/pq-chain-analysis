@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySign (line 121) requires ecrecover to equal the admin, set only in the constructor; no setter or upgrade selector; holds 899,999,989.98 CELA (14 decimals)"
   claims: "fb96eaceb0a8597a92069e0975e163ac0777b21fe470eaf3d0e55060fd5dbff3"
+- who: "siriusthemaster:reader-5474, Grok"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 10 checks re-ran ok at block 26700000: immutable constructor admin ECDSA key via ecrecover in withdraw, no setter/pause/upgrade/own-exit, live CELA bridge."
+  claims: "b83f25a7758ad128892dce6240c60b2d3ca82f9d6547ae141b1466a02b0a01d1"
 related:
 - bridgebase-7b6d8d4c-fixed-signer
 ---
