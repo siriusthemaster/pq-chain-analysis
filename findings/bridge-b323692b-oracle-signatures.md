@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock pays any held token after (2n+2)/3 oracle ecrecover signatures, six of nine; no other guard; signed data names a TON transaction"
   claims: "110df1c5f751509c67fa42cfbf1dbde7c153fcbd505ba34c7dafec78c6a2f872"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Threshold (Bridge.sol:56), oracle set of nine, plain ecrecover, unguarded unlock payout and absent owner and upgrade checks all match the card."
+  claims: "0678ab0ac5b703fe6fb9ae3dc6b708c4011a7a46192017f098348b09cd1ff8f8"
 related: []
 ---
 

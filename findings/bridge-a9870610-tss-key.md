@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem requires the stored TSS key's ECDSA signature, then pays or mints after the delay; not halted; no proxy or upgrade"
   claims: "29685b1a08215c6bbfe5a5943b6c45ad8a2f4b357ff68789984924c02b152037"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem requires signer == tss (Bridge.sol:1357), setTss and emergency only install or clear ECDSA keys, no proxy or upgrade, and the WBTC read matches."
+  claims: "6d8bdbf8e400dda932c6cf0bda35025957807350ac337acf224a4b302dd47785"
 related: []
 ---
 
