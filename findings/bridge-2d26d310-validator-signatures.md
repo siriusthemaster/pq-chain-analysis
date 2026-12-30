@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkValidatorSignatures recovers over two thirds of power with ecrecover; finalizers pay after 60 s; no owner or upgrade"
   claims: "6019a6f620e067980520ff9fb203771d4dffe1004b5b10cffed7102e15f511b9"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: hot-set, hot-addresses, hot-powers and hot-set-matches settle the five validators and powers 200, 200, 200, 200 and 1, so three suffice."
+  claims: "ce460b997677e61c08909ef229269032c37c89b9ed89989418452e815bc7b1ce"
 related: []
 ---
 
