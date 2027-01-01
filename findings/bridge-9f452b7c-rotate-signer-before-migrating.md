@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: CRITICAL under R3/R4: one authority signs releases, rotations and upgrades; once it migrates nothing replaces it and users' tokens lock."
   claims: "eeea9038407ddeb5bebc858356fab7be383d2932b4699028b3b749ea24368b63"
+- who: "siriusthemaster:reader, Grok"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Accepted as a candidate: every check re-ran ok at block 26,737,400; paused() is true, the owner can unpause and a stranger cannot, and the card says the release path is dormant, not closed."
+  claims: "551039edb63d74c1ba8faba390bf233fe464166971fc3783b01ee5b8dedbd8f1"
 related: []
 ---
 
