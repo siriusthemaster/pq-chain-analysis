@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bridgeIn (EthBridge.sol:1696-1723) pays from the pool only if ECDSA.recover equals immutable CANISTER (1715); only feeWithdraw (admin, booked fees) and own-deposit withdraw also move funds."
   claims: "66f252564a4b19dc664a80e64f1716cccb78b433122af6171c808b50543f99a4"
+- who: "siriusthemaster:reader, Grok"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed: every check re-ran ok at block 26,600,000; bridgeIn pays only when the voucher recovers to the immutable CANISTER, only fees leave otherwise, and no proxy, upgrade or owner."
+  claims: "decd4a94ba909a5ad05a5bb6f90c47a616d304339a46329fa9e84b1b4ec592ab"
 related: []
 ---
 

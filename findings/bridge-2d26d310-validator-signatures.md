@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkValidatorSignatures recovers over two thirds of power with ecrecover; finalizers pay after 60 s; no owner or upgrade"
   claims: "6019a6f620e067980520ff9fb203771d4dffe1004b5b10cffed7102e15f511b9"
+- who: "siriusthemaster:reader, Grok"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed: every check re-ran ok at block 26,600,000; withdrawals need over two thirds of validator power by ecrecover, the stored hash shows five hot validators with powers 200, 200, 200, 200, 1, and no owner or upgrade."
+  claims: "ce460b997677e61c08909ef229269032c37c89b9ed89989418452e815bc7b1ce"
 related: []
 ---
 

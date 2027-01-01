@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock pays any held token after (2n+2)/3 oracle ecrecover signatures, six of nine; no other guard; signed data names a TON transaction"
   claims: "110df1c5f751509c67fa42cfbf1dbde7c153fcbd505ba34c7dafec78c6a2f872"
+- who: "siriusthemaster:reader, Grok"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed: every check re-ran ok at block 26,600,000; unlock pays after six of nine oracle signatures by plain ecrecover, the set has nine oracles, and no owner, proxy or upgrade."
+  claims: "0678ab0ac5b703fe6fb9ae3dc6b708c4011a7a46192017f098348b09cd1ff8f8"
 related: []
 ---
 
